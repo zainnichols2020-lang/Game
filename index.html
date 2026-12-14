@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Key Clicker</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#10131f;color:#f1f1ff}
+*{box-sizing:border-box}body{margin:0;padding:16px;background:radial-gradient(ellipse at top,#292e54,transparent 65%)}
+main{max-width:900px;margin:auto;padding:clamp(16px,4vw,32px);border:1px solid #394163;border-radius:24px;background:#191d2e}
+header,.center{text-align:center}h1{font-size:clamp(2rem,7vw,3.2rem);margin:0}h2{margin:22px 0 8px;font-size:1.35rem}h3{font-size:1rem;margin:0 0 4px}
+p,small,label,summary{color:#c4cbe5}p{margin:4px 0 10px}button,input{font:inherit}button{border:0;border-radius:10px;padding:9px 14px;background:#9ca7ff;color:#10131f;font-weight:750;cursor:pointer}
+button:hover:not(:disabled){filter:brightness(1.12)}button:disabled{opacity:.48;cursor:not-allowed}button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #ffe498;outline-offset:3px}
+input:not([type=range]){max-width:100%;min-width:0;padding:9px;border:1px solid #6873ad;border-radius:9px;background:#111526;color:#eef2ff}
+summary{cursor:pointer}a{color:#a7cdff}[hidden]{display:none!important}
+.card,article{background:#22273b;border:1px solid #414863;border-radius:14px;padding:14px;min-width:0}
+section.card{margin:14px 0}section.card>h2:first-child{margin-top:0}
+.grid,.list{display:grid;gap:9px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.list{margin:8px 0}
+.row,.controls,.stats{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.row{justify-content:space-between}.controls,.stats{justify-content:center;margin:10px 0}
+.stats span{background:#2b304b;border-radius:9px;padding:4px 9px}.row p{margin:0}.balance-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,180px);align-items:center;gap:12px}
+#balance{font-weight:850;font-size:clamp(2.6rem,9vw,5rem);overflow-wrap:anywhere}aside{font-size:.8rem;text-align:left;background:#111526;border-radius:12px;padding:10px}aside h3{color:#ffe08a}
+ol{padding:0;list-style:none}ol li{display:flex;justify-content:space-between;gap:9px;overflow-wrap:anywhere}aside ol{margin:0}
+#leaderboardList li{background:#2b304b;border-radius:8px;margin:5px 0;padding:6px 10px}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.fields label,dialog label{display:grid;gap:4px}
+.egg{display:flex;flex-direction:column;gap:8px}.egg button{margin-top:auto}.egg ul{padding-left:20px;font-size:.85rem}
+.common{color:#d6dbed}.uncommon{color:#99e5ac}.rare{color:#88c6ff}.epic{color:#d9a8ff}.legendary{color:#ffca75}.mythic{color:#ff9bbe}.secret{color:#ffe27a}
+#permanent article{background:linear-gradient(135deg,#10274c,#143863);border-color:#32649c}#permanent button{background:#2862a0;color:white}
+#arena{display:block;width:min(360px,100%);height:auto;margin:10px auto;border:2px solid #6873ad;border-radius:50%;background:#111526}
+#orbitDisplay{width:min(200px,90%);aspect-ratio:1;position:relative;margin:12px auto;display:grid;place-items:center}
+.ring{position:absolute;border:2px solid #879aff;border-radius:50%;pointer-events:none}.ring::before{content:"";position:absolute;top:-4px;left:50%;width:7px;height:7px;background:#ffe08a;border-radius:50%}
+.full .ring{border-color:#77f3ce;box-shadow:0 0 7px #77f3ce}.full .ring::before{display:none}
+#orbitCore{font-size:.8rem}.done{border-color:#77d8ac;background:#183b37}
+#settingsButton,#safeButton{position:fixed;z-index:2}#settingsButton{top:10px;left:10px;background:#3d8bd9;color:white}#safeButton{right:8px;bottom:8px;padding:5px 9px;opacity:.7}
+dialog{width:min(450px,94vw);max-height:90vh;overflow:auto;border:1px solid #818ed1;border-radius:18px;background:#22273b;color:inherit;padding:22px}dialog::backdrop{background:#080b18dd}dialog h2{margin-top:0}dialog label{margin:12px 0}
+#settings{background:#eaf8ff;color:#123455}#settings label,#settings p,#settings a{color:#234c70}#reset{background:#a8324a;color:white}
+#art{display:block;font-size:4rem}.wiggle{animation:wiggle .5s ease-in-out infinite alternate}@keyframes wiggle{to{transform:rotate(12deg) scale(1.12)}}
+.glow{box-shadow:0 0 32px var(--glow,#ab86ff)}footer{margin-top:20px;color:#b0b8d4;text-align:center}
+#playlist button:first-child{flex:1;text-align:left;overflow-wrap:anywhere}#playlist .current{background:#575184;color:white}
+#diceHall{border-color:#8c729d}#skillTree{border-color:#528578}.dieFace{font:4rem/1.1 system-ui;color:#ffe19c}.branch{border-left:3px solid #75d8af;padding-left:12px;margin:12px 0}.branch small{display:block}
+@media(max-width:650px){body{padding:8px}.grid,.fields{grid-template-columns:1fr}.balance-stage{grid-template-columns:1fr}aside{max-width:220px;width:100%;margin:auto}}
+.tumble{animation:tumble .35s linear infinite}@keyframes tumble{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.25)}100%{transform:rotate(360deg) scale(1)}}
+.reel{display:inline-block;font-size:3.2rem;width:1.4em;margin:0 4px}.reel.tumble{animation-duration:.25s}
+#typing,#slots,#gift,#quests,#market,#wheel{border-color:#9a8a58}.divine{color:#7bf7ff}select,input[type=number]{font:inherit;padding:7px 10px;border-radius:10px;border:0;background:#2a3050;color:#fff}.ultra{color:#ff7bff}.omega{color:#7bffea}#bolt{position:fixed;z-index:50;font-size:2.2rem;line-height:1;padding:10px 14px;border-radius:50%;background:#ffe27a;box-shadow:0 0 28px #ffd24a;animation:zap .6s ease-in-out infinite alternate}@keyframes zap{to{transform:scale(1.25) rotate(-8deg)}}
+@media(prefers-reduced-motion:reduce){.wiggle,.tumble,#bolt{animation:none}}
+</style>
+</head>
+<body>
+<button id="settingsButton" aria-label="Open settings">⚙</button>
+<button id="safeButton" aria-label="Open secret safe">▣</button>
+<main>
+<header><h1>Key Clicker</h1><p>Press a key or tap the button to earn clicks.</p>
+<div class="balance-stage"><div><small>CLICKS</small><br><output id="balance">0</output></div>
+<aside><h3>🏆 Top 5</h3><ol id="microList"><li>Connecting…</li></ol></aside></div>
+<div class="stats" id="stats"></div><button id="tap">Earn clicks</button><p id="last">Waiting for your first click…</p>
+<nav class="controls"><a href="#diceHall">Dice Hall</a><a href="#skillTree">Skill Tree</a><a href="#typing">Typing</a><a href="#slots">Slots</a><a href="#gift">Gift</a><a href="#quests">Quests</a><a href="#market">Market</a><a href="#wheel">Wheel</a></nav></header>
+<section class="card"><h2>Account &amp; Online Leaderboard</h2>
+<p>New accounts start with this browser’s current progress if no cloud save exists.</p>
+<form id="authForm"><div class="fields">
+<label>Username (sign-up only)<input id="username" autocomplete="nickname" maxlength="20" placeholder="3–20 letters, numbers, _"></label>
+<label>Email<input id="email" type="email" autocomplete="email" required></label>
+<label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+</div><div class="controls"><button id="signin" type="submit" disabled>Sign in</button><button id="signup" type="button" disabled>Create account</button></div></form>
+<button id="signout" hidden>Sign out</button><p id="authStatus" role="status">Connecting to online services…</p></section>
+<section class="card"><div class="row"><h2>🏆 Top Players</h2><button id="reloadScores">Refresh</button></div>
+<p>Ranked by best click balance. This is a casual, player-editable leaderboard.</p><ol id="leaderboardList"><li>Connecting…</li></ol></section>
+<section class="card center"><h2>🎵 Playlist</h2><label>Add local music files <input id="files" type="file" multiple accept="audio/*"></label>
+<div class="controls"><button id="prev">Previous</button><button id="play">Play</button><button id="next">Next</button></div>
+<label>Music volume <input id="musicVol" type="range" min="0" max="1" step=".01"><output id="musicPct"></output></label>
+<p id="trackName">Add music to start a playlist.</p><div id="playlist" class="list"></div><audio id="music" preload="metadata"></audio></section>
+<h2>🥚 Pet Eggs</h2><p>Higher tiers have stronger bonuses. New pets fill available equipment slots automatically.</p><details id="autoDelBox"><summary>🗑 Auto-delete newly hatched pets</summary><p>Pets from regular eggs that match are deleted the moment they hatch, so they never take a slot. Regular secret pets are never auto-deleted. Divine egg pets have their own box below.</p><div class="controls" id="autoDelRar"></div><label>Only for eggs up to tier <input type="number" id="autoDelTier" min="1" max="12" value="12" style="width:4.5em"></label></details><details id="autoDelRpBox"><summary>🗑 Auto-delete Divine egg pets</summary><p>Tick any Divine egg pet and it is deleted the moment it hatches. Secret pets are listed too, so only tick them if you really mean it.</p><div id="autoDelRp"></div></details><div id="autoHatchBar" class="controls" hidden><strong id="autoHatchInfo"></strong><label id="autoTripleLabel" hidden><input type="checkbox" id="autoTriple" checked> Hatch 3 at a time</label><button id="autoStopBtn" type="button">Stop auto-hatch</button></div><section class="grid" id="eggs"></section>
+<h2 id="eqTitle">Equipped Pets</h2><button id="best">Equip Best</button><div class="list" id="equipped"></div>
+<h2 id="petTitle">Pet Collection</h2><div class="controls"><button id="petMin" type="button" aria-expanded="true">➖ Minimize</button><button id="selMode" type="button">☑ Select pets</button></div><div id="petBody"><div id="selTools" class="controls" hidden><select id="selRarity" aria-label="Select pets by rarity"></select><button id="selGo" type="button">Select</button><button id="selClear" type="button">Clear selection</button><button id="delSel" type="button">🗑 Delete selected (0)</button></div><div class="list" id="collection"></div></div>
+<h2>✨ Pet Fusion</h2><p>Fuse three unequipped copies of the same pet and tier. Each inherited bonus is 50% stronger than the best matching parent bonus.</p><div class="list" id="fusion"></div>
+<h2>🧪 Potion Shop</h2><p>2,500 clicks for 150 seconds before skill bonuses. Buying again refreshes the timer.</p><section class="grid" id="potions"></section>
+<h2>⚽ Ball Arena</h2><section class="card center"><button id="unlockArena">Unlock · 25,000 clicks</button>
+<div id="arenaPanel" hidden><p id="arenaInfo"></p><canvas width="360" height="360" id="arena" aria-label="Balls bouncing inside a circle"></canvas><div class="list" id="arenaShop"></div></div></section>
+<h2>Shop</h2><nav class="controls" aria-label="Shop sections"><button id="regTab" aria-pressed="true">Upgrades</button><button id="permTab" aria-pressed="false">Rebirth Shop</button></nav>
+<div class="list" id="regular"></div><div class="list" id="permanent" hidden></div>
+<section class="card center"><h2>Rebirth</h2><p>Earn 10,000 clicks this run to rebirth. Your balance and regular upgrades reset; pets, achievements, arena, orbit, dice, skills, and permanent upgrades stay.</p><p id="progress"></p><button id="rebirth">Rebirth</button></section>
+<section class="card center"><h2>🌀 Infinite Orbit</h2><p>Each ring earns 25,000 base clicks per revolution. At speed level 20, each ring pays 25,000 base clicks per second continuously.</p>
+<button id="unlockOrbit">Unlock · 10,000,000 clicks</button><div id="orbitPanel" hidden><div id="orbitDisplay"><span id="orbitCore"></span></div><p id="orbitInfo"></p>
+<div class="controls"><button id="speedUpgrade"></button><button id="ringUpgrade"></button></div></div></section>
+<section class="card" id="diceHall"><h2>🎲 Dice Hall</h2>
+<p>Roll a six-sided die for 100,000,000 clicks × its face × its power. Each level adds 10% of base power. At level 100, ascend to reset its level and double its permanent multiplier.</p>
+<div id="diceControls"></div><div id="autoDiceBar" class="controls" hidden><button id="autoDiceBtn" type="button"></button></div><p id="autoDiceHint" style="text-align:center"><small>🔒 Auto Roll Dice unlocks in the Rebirth Shop for 50,000 RP.</small></p><div id="diceList" class="grid"></div><p id="rollResult" role="status"></p></section>
+<section class="card" id="skillTree"><h2>🌳 Skill Tree</h2><div id="treeBody"></div></section>
+<section class="card center" id="typing"><h2>⌨️ Typing Boosts</h2><p>Type fast to build a combo: +0.5% key clicks per hit, up to +50%. Every key has a 3% chance to crit for ×10, and the lucky key pays ×5.</p><p id="comboInfo"></p><p id="luckyInfo"></p><p id="frenzyInfo"></p></section>
+<section class="card center" id="slots"><h2>🎰 Lucky Slots</h2><p>Bet clicks and spin three reels. Winnings are added to your balance but don't count toward rebirth earnings.</p><div id="reels"><span class="reel">🎰</span><span class="reel">🎰</span><span class="reel">🎰</span></div><div id="slotBets" class="controls"></div><div class="controls"><button id="autoBtn" type="button">Auto-spin</button><label><input type="checkbox" id="autoStop" checked> Stop on jackpot</label></div><p id="slotMsg" role="status"></p><details><summary>Payouts</summary><ul id="payouts"></ul></details></section>
+<section class="card center" id="gift"><h2>🎁 Daily Gift</h2><p>Come back every day to grow your streak. Miss more than 48 hours and it resets. Rewards climb for 7 days.</p><p id="giftInfo"></p><button id="giftBtn" type="button">Claim gift</button></section>
+<section class="card" id="quests"><h2>📜 Quest Board</h2><p>Finish quests for about 10 minutes of income plus 1 RP each. A new quest replaces every completed one.</p><div id="questList" class="grid"></div></section>
+<section class="card center" id="market"><h2>📈 KeyCoin Market</h2><p>Buy low, sell high! The price wanders around 100 clicks per coin. Each trade has a 2% fee, and you can only hold about 5 minutes of idle income in coins.</p><p id="coinInfo"></p><p id="coinChart" style="font:1.6rem/1 monospace;overflow-wrap:anywhere"></p><div class="controls"><button id="buyCoins" type="button">Buy max</button><button id="sellHalf" type="button">Sell half</button><button id="sellAll" type="button">Sell all</button></div></section>
+<section class="card center" id="wheel"><h2>🎡 Prize Wheel</h2><p>One free spin every 30 minutes: clicks, RP, a free Luck Potion, a frenzy, or a rare jackpot.</p><div id="wheelFace" style="font-size:3.4rem">🎡</div><p id="wheelInfo"></p><button id="wheelBtn" type="button">Spin the wheel</button></section>
+<section class="card"><h2>🏅 Achievements</h2><p id="achProgress"></p><div id="achievements" class="grid"></div></section>
+<footer id="saveStatus">Progress saves in this browser.</footer>
+</main>
+<dialog id="settings"><div class="row"><h2>⚙ Settings</h2><button data-close="settings">Close</button></div>
+<label>Sound effects <output id="sfxPct"></output><input id="sfx" type="range" min="0" max="1" step=".01"></label>
+<label>Master volume <output id="masterPct"></output><input id="master" type="range" min="0" max="1" step=".01"></label>
+<button id="animations"></button><h3>Emergency click reset</h3><p>Only the current balance is reset.</p><button id="reset">Reset current clicks</button>
+<h3>Support &amp; contact</h3><p><a href="https://ko-fi.com/zainnichols" target="_blank" rel="noopener noreferrer">Support me on Ko-fi</a></p><p><a href="tel:+19725359449">972-535-9449</a><br><a href="mailto:zainnichols2020@gmail.com">zainnichols2020@gmail.com</a></p></dialog>
+<dialog id="safe"><div class="row"><h2>▣ Secret Safe</h2><button data-close="safe">Close</button></div>
+<form id="gate"><label>4-digit code<input id="code" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label><button>Unlock</button><p id="safeMsg" role="status"></p></form>
+<div id="adjust" hidden><p>Leave a field blank for the normal game value.</p><div id="adminFields"></div><button id="lock">Lock</button></div></dialog>
+<dialog id="result" class="center"><span id="art"></span><h2 id="resultTitle"></h2><p id="resultText"></p><button id="continue" data-close="result">Continue</button></dialog>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const fmt=n=>n>=1e21?n.toExponential(3):n.toLocaleString(undefined,{maximumFractionDigits:2});
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const num=(v,d=0)=>Number.isFinite(v)&&v>=0?v:d;
+const whole=(v,max)=>Math.min(max,Math.floor(num(v)));
+const id=()=>globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random();
+const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
+const on=(id,fn)=>$(id).addEventListener("click",fn);
+const btn=(text,fn)=>{const b=node("button",text);b.type="button";b.onclick=fn;return b};
+function row(root,title,desc,action,cls=""){const a=node("article",null,"row"),d=node("div");d.append(node("h3",title,cls),node("p",desc));a.append(d);if(action)a.append(action);root.append(a)}
+const SAVE="key-clicker-save-v4",SET="key-clicker-settings-v1",ADM="key-clicker-secret-adjustments-v1";
+function read(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
+function put(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{$("saveStatus").textContent="Browser storage unavailable. Keep this tab open.";return false}}
+const cfg={sfx:.7,master:1,music:.5,eggAnimations:true,...read(SET)};
+for(const k of ["sfx","master","music"])cfg[k]=clamp(num(cfg[k],.5),0,1);
+const adminDefs=[["keyClicks","Clicks per key press",0,1e9,.1],["clicksPerSecond","Idle clicks per second",0,1e9,.1],["ballCount","Balls in the arena",1,200,1],["ballSpeed","Ball speed multiplier",.1,10,.1],["bounceClicks","Base clicks per bounce",0,1e9,1],["petLuck","Pet hatching luck multiplier (1 = normal)",.1,1e6,.1]];
+const admin={},oldAdmin=read(ADM)||{};
+for(const [k,,lo,hi,step] of adminDefs){let v=oldAdmin[k];admin[k]=Number.isFinite(v)?clamp(step===1?Math.floor(v):v,lo,hi):k==="ballSpeed"?1:null}
+const rarity=["common","uncommon","rare","epic","legendary","mythic","secret","ultra secret","omega secret","divine"];
+const types=["keyPercent","keyFlat","idlePercent"];
+const ranges=[[[.02,.04],[.02,.06],[.02,.05]],[[.04,.08],[.05,.10],[.04,.08]],[[.08,.15],[.10,.20],[.08,.15]],[[.15,.25],[.20,.40],[.15,.25]],[[.25,.45],[.40,.80],[.25,.45]],[[.45,.75],[.80,1.5],[.45,.75]],[[5,10],[25,50],[5,10]],[[20,40],[100,200],[20,40]],[[80,160],[400,800],[80,160]]];
+const eggs=[
+["Sprout","🌱",250,[60,25,10,4,.9,.1],"Button Mouse|Clover Finch|Mossy Turtle|Petal Fox|Bloom Deer|Grove Dragon|Worldroot Kirin","🐭 🐦 🐢 🦊 🦌 🐉 🦄"],
+["Starlight","🌙",1000,[45,28,16,8,2.5,.5],"Comet Kitten|Moon Moth|Nebula Pup|Orbit Owl|Nova Stag|Star Phoenix|Eclipse Sphinx","🐱 🦋 🐶 🦉 🦌 🐦‍🔥 🐈‍⬛"],
+["Cosmic","🪐",10000,[30,27,20,13,7,3],"Dust Bunny|Asteroid Crab|Quasar Bat|Galaxy Serpent|Void Lion|Cosmic Leviathan|Infinity Axolotl","🐇 🦀 🦇 🐍 🦁 🐋 🫧"],
+["Ember","🔥",50000,[25,25,20,15,10,5],"Cinder Cub|Ashen Owl|Flare Fox|Magma Ram|Blaze Tiger|Pyre Dragon|Solar Phoenix","🐻 🦉 🦊 🐏 🐯 🐉 🐦‍🔥"],
+["Tide","🌊",250000,[22,23,20,16,12,7],"Ripple Otter|Coral Crab|Tidal Wolf|Pearl Whale|Abyss Serpent|Monsoon Roc|Leviathan Crown","🦦 🦀 🐺 🐋 🐍 🦅 👑"],
+["Prism","🔮",1250000,[20,21,20,17,13,9],"Glimmer Moth|Prism Lynx|Crystal Stag|Shimmer Drake|Aurora Swan|Radiant Kirin|Prismatic Oracle","🦋 🐈 🦌 🐉 🦢 🦄 🔮"],
+["Thunder","⚡",6250000,[18,20,20,18,14,10],"Spark Mouse|Storm Hawk|Volt Panther|Thunder Elk|Tempest Bear|Skybreaker Dragon|Storm Sovereign","🐭 🦅 🐈‍⬛ 🦌 🐻 🐉 ⚡"],
+["Ancient","🗿",31250000,[16,19,20,19,15,11],"Rune Tortoise|Relic Raven|Elder Fox|Glyph Golem|Sage Lion|Mythic Basilisk|World Serpent","🐢 🐦‍⬛ 🦊 🗿 🦁 🦎 🐍"],
+["Dream","💤",156250000,[14,18,20,20,16,12],"Cloud Bunny|Dream Finch|Somnia Cat|Velvet Manta|Wishbound Stag|Slumber Dragon|Dreamweaver","🐇 🐦 🐱 🪽 🦌 🐉 💫"],
+["Eclipse","🌑",781250000,[12,17,20,21,17,13],"Dusk Bat|Shadow Lynx|Nightmare Wolf|Umbra Stag|Blackstar Raven|Eclipse Wyrm|Dark Matter Fox","🦇 🐈‍⬛ 🐺 🦌 🐦‍⬛ 🐉 🦊"],
+["Celestial","🌠",3906250000,[10,16,20,22,18,14],"Meteor Pup|Solar Crane|Lunar Tiger|Comet Whale|Astral Griffin|Heavenly Dragon|Celestial Monarch","🐶 🪶 🐯 🐋 🦅 🐉 👑"],
+["Origin","💠",19531250000,[8,15,20,23,19,15],"Origin Sprout|Genesis Fox|Firstlight Owl|Primordial Turtle|Everstar Lion|Origin Dragon|The First Light","🌱 🦊 🦉 🐢 🦁 🐉 🌟"]
+].map(([name,icon,cost,odds,names,icons],i)=>({name:name+" Egg",icon,cost,odds,names:names.split("|"),icons:icons.split(" "),tier:i+1}));
+const moreSecrets=[["Verdant Wyvern|Yggdrasil Avatar","🐲 🌳"],["Moonlit Qilin|Starforged Seraph","🌕 👼"],["Pulsar Manta|Singularity Drake","🛸 🕳️"],["Volcano Colossus|Phoenix Overlord","🌋 ☀️"],["Kraken Prince|Poseidon's Wrath","🐙 🔱"],["Spectrum Peacock|Rainbow Dragon","🦚 🌈"],["Stormcaller Ram|Lightning Titan","🐏 🌩️"],["Obelisk Guardian|Primeval Titan","🏛️ 🦖"],["Lucid Unicorn|Nightmare King","🦄 👁️"],["Void Reaper|Black Hole Dragon","💀 ⚫"],["Zodiac Ram|Cosmic Emperor","🌌 🤴"],["Big Bang Phoenix|Creator Spirit","💥 ✨"]];
+eggs.forEach((e,i)=>{e.names.push(...moreSecrets[i][0].split("|"));e.icons.push(...moreSecrets[i][1].split(" "))});
+const rpEggs=[["Halo Egg","😇",5e4,25e3,5e4,"Halo Lamb|Seraph Dove|Cherub Lion|Archangel Stag|Throne Phoenix|Celestial Pegasus","🐑 🕊️ 🦁 🦌 🐦‍🔥 🦄"],["Aether Egg","🔱",25e4,1e5,25e4,"Aether Fox|Starlit Whale|Void Panther|Cosmos Wyrm|Nebula Titan|Aether Sovereign","🦊 🐳 🐆 🐲 🦣 👑"],["Eternity Egg","♾️",5e5,5e5,1e7,"Eternal Hare|Infinity Tiger|Timeless Serpent|Paradox Dragon|Omniverse Kraken|The Eternal One","🐇 🐅 🐍 🐉 🐙 🌌"]].map(([name,icon,cost,lo,hi,names,icons])=>{const n=names.split("|"),ic=icons.split(" ");return {name,icon,cost,rp:true,pets:n.map((nm,k)=>({name:nm,icon:ic[k],rarity:k<2?"mythic":"divine",w:[34,26,18,12,7,3][k],lo:lo+(hi-lo)*k/6,hi:lo+(hi-lo)*(k+1)/6}))}});
+const rpSecrets=[["Sunlit Sentinel|Seraphim Prime|Archon of Dawn","🌞 🕯️ 🌅"],["Aether Warden|Starweaver Sovereign|Cosmic Architect","🧿 🕸️ 🔭"],["Hourglass Phoenix|Timeless Dragon Emperor|The Infinite Void","⏳ 🐲 🌀"]];
+rpEggs.forEach((e,i)=>{const n=rpSecrets[i][0].split("|"),ic=rpSecrets[i][1].split(" "),R=[[15e4,25e4],[5e5,1e6],[1e8,1e9]][i];e.secrets=n.map((nm,k)=>({name:nm,icon:ic[k],rarity:["secret","ultra secret","omega secret"][k],rate:[.005,.001,.0005][k],lo:Math.round(R[0]+(R[1]-R[0])*k/3),hi:Math.round(R[0]+(R[1]-R[0])*(k+1)/3)}))});
+const reg=[["clickPower","Stronger Fingers",50,1.7,0],["auto","Auto-Tapper",25,1.5,1],["beacon","Key Beacon",100,1.65,5],["datacenter","Data Center",500,1.8,25],["factory","Click Factory",2500,2,100]];
+const perm=[["legacy","Legacy Engine",1,1,20,"+1 permanent idle click/sec"],["market","Market Memory",2,1,5,"5% off regular upgrades per level"],["slots","Pet Slot",5,5,7,"Equip one additional pet"],["fortune","Fortune’s Favor",2,2,10,"Increases rare pet weights"],["secretSeeker","Secret Seeker",3,3,10,"+0.05 percentage points to secret odds"],["autoHatch","Auto Hatch",500,0,1,"Unlocks auto-hatching: pick an egg and it hatches by itself"],["tripleHatch","Triple Hatch",2500,0,1,"Hatch 3 of the same egg at once, manually or with Auto Hatch"],["hatchSpeed","Auto Hatch Speed",5000,2500,10,"Auto Hatch runs 18% faster per level (3s per hatch down to about 0.4s)"],["autoDice","Auto Roll Dice",50000,0,1,"Unlocks Auto Roll in the Dice Hall: rolls all your dice again and again"]];
+const arenaUp=[["balls","Ball Count",1000,"+1 ball"],["bounce","Cheese Pouch",5000,"+250 clicks per bounce"],["speed","Zoomies",7500,"+10% ball speed"]];
+const pot=[["luck","🍀 Luck Potion","Increases rare and secret pet odds."],["clicks","💰 Clicks Potion","+25% click earnings."],["rebirth","✨ Rebirth Potion","Doubles rebirth points."]];
+const ach=[
+["first","First Spark","Earn your first click.",.02,0,0,g=>g.lifetimeClicks>=1],
+["thousand","Pocketful of Clicks","Hold 1,000 clicks.",0,.03,0,g=>g.clicks>=1000],
+["million","Million-Click Memory","Earn 1,000,000 lifetime clicks.",.05,0,0,g=>g.lifetimeClicks>=1e6],
+["rebirth","A New Beginning","Complete one rebirth.",0,0,1,g=>g.rebirthCount>=1],
+["rebirth5","Again and Again","Complete five rebirths.",0,.1,0,g=>g.rebirthCount>=5],
+["pets5","Little Companions","Collect five pets.",.05,0,0,g=>g.pets.length>=5],
+["pets20","Menagerie","Collect twenty pets.",0,.1,0,g=>g.pets.length>=20],
+["eggs6","Egg Collector","Hatch six different egg tiers.",.05,.05,0,g=>g.hatched.length>=6],
+["eggs12","Every Kind of Wonder","Hatch all twelve tiers.",.15,0,0,g=>eggs.every(e=>g.hatched.includes(e.name))],
+["orbit","Into Orbit","Unlock Infinite Orbit.",.1,0,0,g=>g.orbitUnlocked],
+["rings5","Ring Builder","Own five orbit rings.",.1,.1,0,g=>g.orbitUnlocked&&g.ringUpgrades>=4],
+["full","Perfect Circle","Reach speed level 20.",.25,0,0,g=>g.orbitUnlocked&&g.speedUpgrades===20],
+["bolt10","Storm Chaser","Catch 10 lightning bolts.",.05,0,0,g=>g.fun.bolts>=10],
+["spin25","High Roller","Spin the slots 25 times.",0,.05,0,g=>g.fun.spins>=25],
+["combo100","Unstoppable","Reach a 100-key combo.",.1,0,0,g=>g.fun.bestCombo>=100],
+["streak7","Loyal Player","Reach a 7-day gift streak.",.1,.1,0,g=>g.fun.streak>=7],
+["quest10","Quest Master","Complete 10 quests.",0,.1,0,g=>g.fun.done>=10]
+];
+const branches=[
+["Workshop",[["craft","Craft","+10% key and idle income per rank."],["companions","Companions","+10% strength to equipped pet bonuses per rank."],["supplies","Supplies","+10% potion duration per rank. Regular upgrade prices are divided by 1 + 0.1 × rank."]]],
+["Machines",[["motion","Motion","+15% clicks per arena bounce per rank."],["orbit","Orbit","+15% orbit income per rank."],["engines","Engines","+10% idle income per rank."]]],
+["Fortune",[["chance","Chance","+15% dice income per rank."],["training","Training","Die upgrade prices are divided by 1 + 0.12 × rank."],["legacy","Legacy","+10% rebirth points per rank, rounded down."]]]
+];
+const extra=[
+["Keystroke",[["fingers","Fingers","+6% key clicks per rank.",10],["tempo","Tempo","+8% key clicks per rank.",10],["switches","Switches","+1 base click per key per rank.",10],["overdrive","Overdrive","+10% key clicks per rank.",10]]],
+["Automation",[["scripts","Scripts","+6% idle clicks per rank.",10],["cron","Cron Jobs","+3 base idle clicks/sec per rank.",10],["servers","Servers","+8% idle clicks per rank.",10],["cloud","Cloud","+10% idle clicks per rank.",10]]],
+["Hatchery",[["nest","Warm Nest","+6% egg luck per rank.",10],["charm","Lucky Charm","+8% egg luck per rank.",10],["nose","Secret Nose","+0.03% secret pet chance per rank.",10],["bond","Bond","+5% strength to equipped pet bonuses per rank.",10]]],
+["Alchemy",[["brew","Brewing","+10% potion duration per rank.",10],["potency","Potency","Clicks potion gives +4% more per rank.",10],["bargain","Bargains","Potion prices are divided by 1 + 0.08 × rank.",10],["elixir","Elixir","+4% all income per rank while any potion is active.",10]]],
+["Arena",[["rubber","Rubber Walls","+12% clicks per bounce per rank.",10],["pace","Pace","+6% ball speed per rank.",10],["teamwork","Teamwork","+10% clicks per bounce per rank with 2+ balls.",10],["jackpot","Jackpot","+20% clicks per bounce per rank.",10]]],
+["Cosmos",[["gyro","Gyroscope","+12% orbit income per rank.",10],["spin","Spin","Orbit cycles are 6% faster per rank.",10],["binary","Binary Rings","+10% orbit income per rank with 2+ rings.",10],["halo","Halo","+15% orbit income per rank.",10]]],
+["Dice",[["loaded","Loaded","+12% dice income per rank.",10],["weighted","Weighted","Lowest possible roll rises by 1 every 2 ranks (up to 4).",6],["hall","Dice Hall Deals","New dice cost less: price divided by 1 + 0.1 × rank.",10],["favor","Fortune's Favor","5% chance per rank to double a die's payout.",8]]],
+["Rebirth",[["reincarnate","Reincarnation","+10% rebirth points per rank.",10],["echo","Echoes","+2% rebirth key bonus per rebirth, per rank.",10],["headstart","Head Start","Begin each rebirth with 5,000 clicks per rank.",10],["afterlife","Afterlife","+8% rebirth points per rank.",10]]],
+["Market",[["haggler","Haggler","Regular upgrade prices are divided by 1 + 0.08 × rank.",10],["investor","Investor","+6% all income per rank.",10],["landlord","Landlord","+5 base idle clicks/sec per rank.",10],["tycoon","Tycoon","+8% all income per rank.",10]]],
+["Mastery",[["focus","Focus","+4% all income per rank.",10],["prestige","Prestige","+6% all income per rank.",10],["legend","Legend","+8% all income per rank.",10],["ascendant","Ascendant","+10% all income per rank.",10]]]
+];
+const core=branches.flatMap(b=>b[1]),extraSkills=extra.flatMap(b=>b[1]),skills=[...core,...extraSkills],skillCost=(j,r)=>Math.ceil((120+80*j)*1.35**r),faces=["⚀","⚁","⚂","⚃","⚄","⚅"],BASE=100000000;
+function die(raw){const level=whole(raw?.level,100),asc=whole(raw?.asc,900);return {level,asc,face:whole(raw?.face,6),milestone:raw?.milestone===true||level>=10||asc>0}}
+function restore(s){
+ s=s&&typeof s==="object"?s:{};
+ const g={regular:{},permanent:{},arenaUpgrades:{},potions:{},achievements:{},pets:[],equipped:[]};
+ for(const k of ["clicks","runEarned","keysPressed","rebirthPoints","rebirthCount"])g[k]=num(s[k]);
+ g.lifetimeClicks=Math.max(num(s.lifetimeClicks),g.clicks,g.runEarned);
+ g.bestBalance=Math.max(g.clicks,num(s.bestBalance));
+ for(const [k] of reg)g.regular[k]=Math.floor(num(s.regular?.[k]));
+ for(const [k,,,,max] of perm)g.permanent[k]=whole(s.permanent?.[k],max);
+ for(const [k] of arenaUp)g.arenaUpgrades[k]=whole(s.arenaUpgrades?.[k],1200);
+ for(const [k] of pot)g.potions[k]=num(s.potions?.[k]);
+ for(const [k] of ach)if(s.achievements?.[k]===true)g.achievements[k]=true;
+ const seen=new Set();
+ for(const p of Array.isArray(s.pets)?s.pets:[]){
+ if(!p||typeof p.id!=="string"||seen.has(p.id)||typeof p.name!=="string"||!Array.isArray(p.bonuses)||p.bonuses.length!==2||!p.bonuses.every(b=>b&&types.includes(b.type)&&Number.isFinite(b.value)&&b.value>=0))continue;
+ seen.add(p.id);g.pets.push({...p,rarity:String(p.rarity||"common").toLowerCase(),fusionTier:Math.floor(num(p.fusionTier))});
+ }
+ g.equipped=[...new Set(Array.isArray(s.equipped)?s.equipped:[])].filter(k=>seen.has(k)).slice(0,3+g.permanent.slots);
+ const discovered=new Set([...(Array.isArray(s.hatched)?s.hatched:[]),...g.pets.map(p=>p.eggName)]);
+ g.hatched=[...eggs,...rpEggs].map(e=>e.name).filter(n=>discovered.has(n));
+ g.arcadeUnlocked=s.arcadeUnlocked===true;g.orbitUnlocked=s.orbitUnlocked===true;
+ g.speedUpgrades=whole(s.speedUpgrades,20);g.ringUpgrades=whole(s.ringUpgrades,9);g.orbitPhase=num(s.orbitPhase)%1;
+ const x=s.expansion||{};
+ g.expansion={tree:x.tree===true,root:x.tree===true&&x.root===true,dice:Array.isArray(x.dice)?x.dice.slice(0,6).map(die):[],ranks:{}};
+ for(const [k] of skills)g.expansion.ranks[k]=whole(x.ranks?.[k],Number.MAX_SAFE_INTEGER);
+ for(const [k,,,m] of extraSkills)g.expansion.ranks[k]=Math.min(m,g.expansion.ranks[k]);
+ const f=s.fun&&typeof s.fun==="object"?s.fun:{};
+ g.fun={bolts:whole(f.bolts,1e9),spins:whole(f.spins,1e9),lastGift:num(f.lastGift),streak:whole(f.streak,9999),bestCombo:whole(f.bestCombo,1e6),done:whole(f.done,1e9),coins:num(f.coins),coinPrice:Math.min(500,Math.max(20,num(f.coinPrice,100))),wheelAt:num(f.wheelAt),lastSeen:num(f.lastSeen),petMin:!!f.petMin,autoDiceOn:!!f.autoDiceOn,autoDel:(Array.isArray(f.autoDel)?f.autoDel:[]).filter(x=>["common","uncommon","rare","epic","legendary","mythic"].includes(x)),delTier:Math.min(12,Math.max(1,Math.floor(num(f.delTier,12))||12)),autoDelRp:(Array.isArray(f.autoDelRp)?f.autoDelRp:[]).filter(x=>rpEggs.some(e=>e.pets.some(q=>q.name===x)||e.secrets.some(q=>q.name===x))),quests:(Array.isArray(f.quests)?f.quests:[]).slice(0,3).filter(q=>q&&typeof q.t==="string"&&Number.isFinite(q.n)&&Number.isFinite(q.p)).map(q=>({t:q.t,n:Math.max(1,Math.floor(q.n)),p:Math.max(0,Math.floor(q.p))}))};
+ return g
+}
+let g=restore(read(SAVE)),dirty=false,revision=0;
+let db=null,user=null,ready=false,epoch=0,uploaded=0,busy=false,knownBest=0,authBusy=false;
+const changed=()=>{dirty=true;revision++};
+function localSave(){if(dirty&&put(SAVE,g))dirty=false}
+let frenzyUntil=0;
+const rank=k=>g.expansion.root?g.expansion.ranks[k]:0;
+const active=k=>g.potions[k]>Date.now(),allSkills=()=>(1+.06*rank("investor"))*(1+.08*rank("tycoon"))*(1+.04*rank("focus"))*(1+.06*rank("prestige"))*(1+.08*rank("legend"))*(1+.1*rank("ascendant"))*(pot.some(([k])=>active(k))?1+.04*rank("elixir"):1),mult=()=>(active("clicks")?1.25+.04*rank("potency"):1)*(g.expansion.root?1.05:1)*allSkills()*(Date.now()<frenzyUntil?5:1),slots=()=>3+g.permanent.slots;
+function unlockAchievements(){let any=false;for(const [k,,,,,,test] of ach)if(!g.achievements[k]&&test(g)){g.achievements[k]=true;any=true}if(any){changed();drawAchievements()}}
+function earn(n){if(!(n>0)||!Number.isFinite(n)||![g.clicks,g.runEarned,g.lifetimeClicks].every(v=>Number.isFinite(v+n)))return false;g.clicks+=n;g.runEarned+=n;g.lifetimeClicks+=n;g.bestBalance=Math.max(g.bestBalance,g.clicks);changed();unlockAchievements();return true}
+function powers(){let kp=0,flat=rank("switches"),ip=0,idle=g.permanent.legacy+3*rank("cron")+5*rank("landlord");
+ for(const [k,,,,rate] of reg)idle+=g.regular[k]*rate;
+ for(const [k,,,a,b,c] of ach)if(g.achievements[k]){kp+=a;ip+=b;idle+=c}
+ const petScale=1+.1*rank("companions")+.05*rank("bond");
+ for(const p of g.pets)if(g.equipped.includes(p.id))for(const b of p.bonuses){const v=b.value*petScale;if(b.type==="keyPercent")kp+=v;else if(b.type==="keyFlat")flat+=v;else ip+=v}
+ const m=mult()*(1+.1*rank("craft"));
+ return [(admin.keyClicks??((1+g.regular.clickPower)*(1+(.25+.02*rank("echo"))*g.rebirthCount)*(1+kp)+flat))*m*(1+.06*rank("fingers"))*(1+.08*rank("tempo"))*(1+.1*rank("overdrive")),(admin.clicksPerSecond??(idle*(1+ip)))*m*(1+.1*rank("engines"))*(1+.06*rank("scripts"))*(1+.08*rank("servers"))*(1+.1*rank("cloud"))]
+}
+const reward=()=>Math.floor(Math.floor(Math.sqrt(g.runEarned/10000))*(active("rebirth")?2:1)*(10+rank("legacy"))/10*(1+.1*rank("reincarnate"))*(1+.08*rank("afterlife")));
+const duration=()=>Math.max(.25,8*.8**g.speedUpgrades/(1+.06*rank("spin")));
+const ringPay=()=>25000*(1+g.ringUpgrades)*(1+.15*rank("orbit"))*(1+.12*rank("gyro"))*(g.ringUpgrades>0?1+.1*rank("binary"):1)*(1+.15*rank("halo"));
+const speedCost=()=>Math.ceil(1e5*1.65**g.speedUpgrades),ringCost=()=>Math.ceil(25e4*2.1**g.ringUpgrades);
+const ballCount=()=>admin.ballCount??(1+g.arenaUpgrades.balls),bounce=()=>(admin.bounceClicks??(500+250*g.arenaUpgrades.bounce))*(1+.15*rank("motion"))*(1+.12*rank("rubber"))*(ballCount()>1?1+.1*rank("teamwork"):1)*(1+.2*rank("jackpot"));
+function priceButton(title,cost,fn){const b=btn(title,()=>{if(g.clicks>=cost)fn()});b.dataset.cost=cost;return b}
+function spend(cost,fn){if(!Number.isFinite(cost)||g.clicks<cost)return;g.clicks-=cost;fn();commit()}
+function commit(){changed();unlockAchievements();render();localSave()}
+function economy(){
+ const [key,idle]=powers();$("balance").textContent=fmt(g.clicks);
+ $("stats").replaceChildren(...[`${fmt(key)} clicks/key`,`${fmt(idle)} idle/sec`,`${fmt(g.keysPressed)} keys pressed`,`${fmt(g.rebirthPoints)} RP`].map(t=>node("span",t)));
+ $("progress").textContent=`Run earnings: ${fmt(g.runEarned)} · Reward: ${fmt(reward())} RP`;$("rebirth").disabled=reward()<1;
+ for(const b of document.querySelectorAll("[data-cost]"))b.disabled=g.clicks<Number(b.dataset.cost);
+ $("unlockArena").disabled=g.clicks<25000;$("unlockOrbit").disabled=g.clicks<1e7;
+ $("speedUpgrade").disabled=g.speedUpgrades>=20||g.clicks<speedCost();$("ringUpgrade").disabled=g.ringUpgrades>=9||g.clicks<ringCost()
+}
+const potCost=()=>Math.ceil(2500/(1+.08*rank("bargain")));
+const dieCost=i=>Math.round(BASE*2.5**i);
+const upgradeCost=(i,d)=>Math.ceil(dieCost(i)*(.5+.25*d.level)/(1+.12*rank("training")));
+const power=d=>(1+d.level/10)*2**d.asc;
+let rolling=false;
+function rollDice(indices){
+ if(rolling||!indices.length)return;
+ const minFace=Math.min(4,1+Math.floor(rank("weighted")/2));
+ const rolls=indices.filter(i=>g.expansion.dice[i]).map(i=>({i,f:Math.max(minFace,1+Math.floor(Math.random()*6)),x:Math.random()<.05*rank("favor")}));
+ if(!rolls.length)return;
+ const finish=()=>{
+  rolling=false;const dice=g.expansion.dice,live=rolls.filter(({i})=>dice[i]);
+  const amount=live.reduce((sum,{i,f,x})=>sum+BASE*f*power(dice[i])*(x?2:1),0)*mult()*(1+.15*rank("chance"))*(1+.12*rank("loaded"));
+  if(!earn(amount)){$("rollResult").textContent="This payout exceeds the game's numeric range.";drawDice();return}
+  for(const {i,f} of live)dice[i].face=f;
+  quest("rolls",live.length);
+  $("rollResult").textContent=live.map(({i,f,x})=>`Die ${i+1}: ${faces[f-1]} (${f})${x?" ✨ doubled":""}`).join(" · ")+` — earned ${fmt(amount)} clicks.`;
+  drawDice();economy();localSave()
+ };
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches){finish();return}
+ rolling=true;$("rollResult").textContent="Rolling…";
+ document.querySelectorAll("[data-roll]").forEach(b=>b.disabled=true);
+ const start=performance.now(),timer=setInterval(()=>{
+  const t=performance.now()-start,els=document.querySelectorAll("#diceList .dieFace");let busy=false;
+  rolls.forEach(({i,f},k)=>{const el=els[i];if(!el)return;
+   if(t<700+k*140){busy=true;el.classList.add("tumble");el.textContent=faces[Math.floor(Math.random()*6)]}
+   else{el.classList.remove("tumble");el.textContent=faces[f-1]}});
+  if(!busy){clearInterval(timer);setTimeout(finish,250)}
+ },70)
+}
+function drawDice(){autoDiceUI();
+ const ds=g.expansion.dice,c=$("diceControls"),list=$("diceList");c.replaceChildren();list.replaceChildren();
+ if(ds.length){const r=btn("Roll all "+ds.length,()=>rollDice(ds.map((_,i)=>i)));r.dataset.roll=1;r.disabled=rolling;c.append(r)}
+ if(ds.some(d=>d.level<100))c.append(priceButton("Max all dice",Math.min(...ds.map((d,i)=>d.level<100?upgradeCost(i,d):Infinity)),maxAllDice));
+ if(ds.some(d=>d.asc<900))c.append(priceButton("Max ascend all dice",Math.min(...ds.map((d,i)=>d.asc<900?cycleCost(i,d):Infinity)),maxAscendAll));
+ if(ds.length<6){
+ const i=ds.length,cost=Math.ceil(dieCost(i)/(1+.1*rank("hall")));
+ if(!i||ds[i-1].milestone)c.append(priceButton(`Buy die ${i+1} · ${fmt(cost)} clicks`,cost,()=>spend(cost,()=>ds.push(die()))));
+ else c.append(node("p",`Reach level 10 on die ${i} to unlock die ${i+1}. Price: ${fmt(cost)} clicks.`))
+ }else c.append(node("p","All six dice unlocked."));
+ ds.forEach((d,i)=>{
+ const a=node("article",null,"center"),face=node("div",d.face?faces[d.face-1]:"🎲","dieFace");
+ face.setAttribute("aria-label",d.face?`Last roll: ${d.face}`:"Not rolled yet");
+ {const rb=btn("Roll die "+(i+1),()=>rollDice([i]));rb.dataset.roll=1;rb.disabled=rolling;a.append(node("h3",`Die ${i+1} · Level ${d.level}/100`),face,node("p",`Ascensions: ${d.asc} · Power: ×${fmt(power(d))}`),rb)}
+ if(d.level<100){const cost=upgradeCost(i,d);a.append(priceButton(`Upgrade · ${fmt(cost)}`,cost,()=>spend(cost,()=>{d.level++;if(d.level>=10)d.milestone=true})),priceButton("Max upgrade",cost,()=>maxUpgrade(i)),...(d.asc<900?[priceButton("Max ascend",cycleCost(i,d),()=>maxAscend(i))]:[]))}
+ else{const b=btn("Ascend die "+(i+1),()=>{if(d.asc>=900||!confirm("Reset this die to level 0 and double its permanent ascension bonus? Your other dice and unlocked slots stay."))return;d.level=0;d.asc++;d.milestone=true;commit()});b.disabled=d.asc>=900;a.append(b);if(d.asc<900)a.append(btn("Max ascend",()=>maxAscend(i)))}
+ list.append(a)
+ })
+}
+function rpButton(text,cost,fn){const b=btn(`${text} · ${fmt(cost)} RP`,()=>{if(g.rebirthPoints<cost)return;g.rebirthPoints-=cost;fn();commit()});b.disabled=g.rebirthPoints<cost;return b}
+function drawTree(){
+ const x=g.expansion,t=$("treeBody");t.replaceChildren(node("p",`Available: ${fmt(g.rebirthPoints)} RP. Skills are permanent.`));
+ if(!x.tree){t.append(node("p","Unlock the tree to buy a shared root and grow its branches."),rpButton("Unlock skill tree",500,()=>x.tree=true));return}
+ if(!x.root){t.append(node("p","The root grants +5% to every source of click income and reveals the branches."),rpButton("Plant root",50,()=>x.root=true));return}
+ const tier=1+Math.min(...core.map(([k])=>rank(k)));
+ t.append(node("p",`Root active: +5% to all click income. Tier ${fmt(tier)} — finish all three branches to reveal the next tier.`));
+ if(treeMsg)t.append(node("p",treeMsg));
+ {const mb=btn("⬆ Max upgrade all skills",maxAllSkills);mb.disabled=!skillOffers().some(o=>o.cost<=g.rebirthPoints);t.append(mb)}
+ const grid=node("div",null,"grid");t.append(grid);
+ for(const [name,items] of branches){const col=node("article");col.append(node("h3",name));grid.append(col);
+ items.forEach(([k,title,desc],j)=>{if(j&&rank(items[j-1][0])<tier)return;
+ const r=node("div",null,"branch");r.append(node("strong",`${title} · Rank ${fmt(rank(k))}`),node("small",desc));
+ if(rank(k)<tier)r.append(rpButton(`Buy rank ${fmt(tier)}`,(75+j*50)*tier,()=>x.ranks[k]++));else r.append(node("small","✓ Complete this tier"));
+ col.append(r)})
+ }
+ t.append(node("h3","Expansion branches"),node("p","Each branch grows on its own: reach rank 3 in a skill to reveal the next one."));
+ const eg=node("div",null,"grid");t.append(eg);
+ for(const [name,items] of extra){const col=node("article");col.append(node("h3",name));eg.append(col);
+  for(let j=0;j<items.length;j++){const [k,title,desc,max]=items[j];
+   if(j&&rank(items[j-1][0])<3){col.append(node("small",`🔒 Reach rank 3 in ${items[j-1][1]} to reveal the next skill.`));break}
+   const r=node("div",null,"branch"),rk=rank(k);r.append(node("strong",`${title} · Rank ${fmt(rk)}/${max}`),node("small",desc));
+   if(rk>=max)r.append(node("small","✓ Maxed"));else{r.append(rpButton(`Buy rank ${rk+1}`,skillCost(j,rk),()=>x.ranks[k]++));const mb=btn("Max rank",()=>maxSkill(k,j,max));mb.disabled=g.rebirthPoints<skillCost(j,rk);r.append(mb)}
+   col.append(r)}}
+}
+function odds(e){const al=admin.petLuck??1,luck=(1+.1*g.permanent.fortune)*(1+.06*rank("nest"))*(1+.08*rank("charm"))*(active("luck")?1.5:1)*al,w=e.odds.map((n,i)=>n*luck**i);return [w,w.reduce((a,b)=>a+b,0),Math.min(al>1?.6:.05,(.001+.0005*g.permanent.secretSeeker+.0003*rank("nose"))*(active("luck")?1.5:1)*al)]}
+function drawEggs(){const root=$("eggs");root.replaceChildren();for(const e of eggs){const a=node("article",null,"egg"),d=node("details"),ul=node("ul"),[w,sum,secret]=odds(e);
+ d.append(node("summary","Current pet odds"));e.names.forEach((n,i)=>ul.append(node("li",`${e.icons[i]} ${n} · ${fmt(100*(i>5?secret*[1,.4,.15][i-6]:(1-secret*1.55)*w[i]/sum))}%`,rarity[i])));d.append(ul);
+ a.append(node("h3",`${e.icon} ${e.name}`),node("small",`Tier ${e.tier}`),d,priceButton(`Hatch · ${fmt(e.cost)}`,e.cost,()=>hatch(e)),...eggExtras(e));root.append(a)}drawDivine(root);hatchBarUI();syncAutoDel()}
+function drawDivine(root){
+ const h=node("h3","✨ Divine Eggs · cost Rebirth Points");h.style.gridColumn="1/-1";root.append(h);
+ for(const e of rpEggs){const a=node("article",null,"egg"),d=node("details"),ul=node("ul"),tw=e.pets.reduce((x,y)=>x+y.w,0);d.append(node("summary","Pets and stat ranges"));
+  const sec=e.secrets.reduce((x,y)=>x+rateOf(y),0),ws=rpWeights(e),tw2=ws.reduce((x,y)=>x+y,0);
+  e.pets.forEach((q,k)=>ul.append(node("li",`${q.icon} ${q.name} · ${fmt(100*(1-sec)*ws[k]/tw2)}% · ${fmt(Math.round(q.lo))} to ${fmt(Math.round(q.hi))}`,q.rarity)));
+  e.secrets.forEach(q=>ul.append(node("li",`${q.icon} ${q.name} · ${(100*rateOf(q)).toFixed(2).replace(/\.?0+$/,"")}% · ${fmt(q.lo)} to ${fmt(q.hi)}`,q.rarity)));d.append(ul);
+  const b=btn(`Hatch · ${fmt(e.cost)} RP`,()=>hatch(e));b.dataset.rp=e.cost;b.disabled=g.rebirthPoints<e.cost;a.append(node("h3",`${e.icon} ${e.name}`),node("small","Costs Rebirth Points"),d,b,...eggExtras(e));root.append(a)}
+}
+const bonusText=b=>b.type==="keyFlat"?`+${fmt(b.value)} clicks/key`:`+${fmt(100*b.value)}% ${b.type==="keyPercent"?"key":"idle"} clicks`;
+const petName=p=>`${p.icon||"🐾"} ${p.name}${p.fusionTier?" · Fusion "+p.fusionTier:""}`;
+let revealTimer=0;
+function result(title,icon,text){$("art").className="";$("art").textContent=icon;$("resultTitle").textContent=title;$("resultText").textContent=text;$("continue").hidden=false;if(!$("result").open)$("result").showModal()}
+const rpLuck=()=>admin.petLuck??1,rateOf=q=>Math.min(q.rate*rpLuck(),.3),rpWeights=e=>e.pets.map((q,k)=>q.w*rpLuck()**k);
+const PET_CAP=1500;
+function rollPet(e){
+ if(e.rp){
+  let sr=Math.random(),d=null;for(const q of [...e.secrets].reverse()){const rt=rateOf(q);if(sr<rt){d=q;break}sr-=rt}
+  if(!d){const ws=rpWeights(e);let r=Math.random()*ws.reduce((x,y)=>x+y,0),k=0;while(k<e.pets.length-1&&r>=ws[k])r-=ws[k++];d=e.pets[k]}
+  const pool=[0,1,2],bonuses=Array.from({length:2},()=>{const j=pool.splice(Math.floor(Math.random()*pool.length),1)[0],v=d.lo+Math.random()*(d.hi-d.lo);return {type:types[j],value:j===1?v:v/100}});
+  return {p:{id:id(),name:d.name,icon:d.icon,rarity:d.rarity,eggName:e.name,fusionTier:0,bonuses},i:d.rate?6:-1,secret:!!d.rate}
+ }
+ const [w,sum,secret]=odds(e),sc=[secret,secret*.4,secret*.15],sr=Math.random();let i;
+ if(sr<sc[2])i=8;else if(sr<sc[2]+sc[1])i=7;else if(sr<sc[0]+sc[1]+sc[2])i=6;else{let r=Math.random()*sum;i=0;while(i<5&&r>=w[i])r-=w[i++]}
+ const pool=[0,1,2],bonuses=Array.from({length:2},()=>{const j=pool.splice(Math.floor(Math.random()*pool.length),1)[0],[lo,hi]=ranges[i][j];return {type:types[j],value:(lo+Math.random()*(hi-lo))*e.tier}});
+ return {p:{id:id(),name:e.names[i],icon:e.icons[i],rarity:rarity[i],eggName:e.name,fusionTier:0,bonuses},i,secret:i>5}
+}
+function hatch(e,n=1,auto=false){
+ const total=e.cost*n;
+ if($("result").open||!Number.isFinite(total)||(e.rp?g.rebirthPoints:g.clicks)<total)return null;
+ const got=Array.from({length:n},()=>rollPet(e));
+ if(e.rp)g.rebirthPoints-=total;else g.clicks-=total;
+ for(const x of got){x.gone=e.rp?g.fun.autoDelRp.includes(x.p.name):g.fun.autoDel.includes(x.p.rarity)&&e.tier<=g.fun.delTier;if(x.gone)continue;g.pets.push(x.p);if(g.equipped.length<slots())g.equipped.push(x.p.id)}
+ if(!g.hatched.includes(e.name))g.hatched.push(e.name);
+ const rare=got.some(x=>x.secret);
+ if(auto&&!got.some(x=>x.secret&&!x.gone)){changed();unlockAchievements();drawPets();economy();return got}
+ commit();
+ const best=got.reduce((x,y)=>y.i>x.i?y:x,got[0]),title=rare?(e.rp?"DIVINE SECRET pet discovered!":["Secret pet discovered!","ULTRA secret pet discovered!","OMEGA secret pet discovered!"][best.i-6]):n>1?"Eggs hatched!":e.rp?"Divine egg hatched!":"Egg hatched!";
+ const reveal=()=>{$("resultText").style.whiteSpace="pre-line";result(title,got.map(x=>x.p.icon).join(" "),got.map(({p,gone})=>`${p.rarity} ${p.name} — ${p.bonuses.map(bonusText).join(" · ")}${gone?" 🗑 auto-deleted":""}`).join("\n"));
+  if(cfg.eggAnimations){const c=e.rp?(rare?"#ffe27a":"#7bf7ff"):best.i>=3?["#d9a8ff","#ffca75","#ff9bbe","#ffe27a","#ff7bff","#7bffea"][best.i-3]:null;if(c){$("result").classList.add("glow");$("result").style.setProperty("--glow",c)}}};
+ if(auto||!cfg.eggAnimations||matchMedia("(prefers-reduced-motion: reduce)").matches){reveal();return got}
+ result(n>1?"Your eggs are hatching…":"Your egg is hatching…",e.icon,e.name);$("art").className="wiggle";$("continue").hidden=true;revealTimer=setTimeout(reveal,1100);return got
+}
+/* Auto hatch */
+let autoEgg=null,autoTimer=0;const autoStats={n:0,del:0,last:"",stop:""};
+const autoDelay=()=>Math.max(250,3000*.82**g.permanent.hatchSpeed);
+function hatchBarUI(){
+ $("autoHatchBar").hidden=!g.permanent.autoHatch;$("autoTripleLabel").hidden=!g.permanent.tripleHatch;$("autoStopBtn").hidden=!autoEgg;
+ $("autoHatchInfo").textContent=autoEgg?`🔁 Auto-hatching ${autoEgg} · one hatch every ${(autoDelay()/1000).toFixed(2)}s · ${fmt(autoStats.n)} hatched${autoStats.del?` · 🗑 ${fmt(autoStats.del)} auto-deleted`:""}${autoStats.last?" · last: "+autoStats.last:""}`:(autoStats.stop||`Auto Hatch is ready: pick an egg below. One hatch every ${(autoDelay()/1000).toFixed(2)}s.`)
+}
+function stopAuto(msg){autoEgg=null;clearTimeout(autoTimer);autoStats.stop=msg||"";drawEggs()}
+function toggleAuto(e){if(autoEgg===e.name){stopAuto();return}autoEgg=e.name;autoStats.n=0;autoStats.del=0;autoStats.last="";autoStats.stop="";clearTimeout(autoTimer);drawEggs();autoLoop()}
+function autoLoop(){
+ clearTimeout(autoTimer);if(!autoEgg)return;
+ const e=[...eggs,...rpEggs].find(x=>x.name===autoEgg);if(!e||!g.permanent.autoHatch){stopAuto();return}
+ const want=g.permanent.tripleHatch&&$("autoTriple").checked?3:1,n=Math.min(want,Math.floor((e.rp?g.rebirthPoints:g.clicks)/e.cost));
+ if(g.pets.length+Math.max(n,1)>PET_CAP){stopAuto(`⏹ Auto-hatch stopped: pet storage is full (${fmt(PET_CAP)}). Fuse some pets and start it again.`);return}
+ if(n>=1&&!$("result").open){const got=hatch(e,n,true);if(got){autoStats.n+=got.length;autoStats.del+=got.filter(x=>x.gone).length;autoStats.last=got.map(x=>`${x.gone?"🗑 ":""}${x.p.icon} ${x.p.name}`).join(", ");hatchBarUI();autoTimer=setTimeout(autoLoop,autoDelay());return}}
+ autoTimer=setTimeout(autoLoop,500)
+}
+function eggExtras(e){
+ const out=[];
+ if(g.permanent.tripleHatch){if(e.rp){const t=btn(`Hatch ×3 · ${fmt(e.cost*3)} RP`,()=>hatch(e,3));t.dataset.rp=e.cost*3;t.disabled=g.rebirthPoints<e.cost*3;out.push(t)}else out.push(priceButton(`Hatch ×3 · ${fmt(e.cost*3)}`,e.cost*3,()=>hatch(e,3)))}
+ if(g.permanent.autoHatch)out.push(btn(autoEgg===e.name?"⏹ Stop auto-hatch":"🔁 Auto-hatch",()=>toggleAuto(e)));
+ return out
+}
+/* Pet inventory tools: minimize, delete, multi-delete */
+const sel=new Set();let selecting=false;
+function petMinUI(){const m=g.fun.petMin;$("petBody").hidden=m;$("selMode").hidden=m;$("petMin").textContent=m?"➕ Expand":"➖ Minimize";$("petMin").setAttribute("aria-expanded",String(!m))}
+function selUI(){const ids=new Set(g.pets.map(p=>p.id));for(const k of [...sel])if(!ids.has(k)||g.equipped.includes(k))sel.delete(k);$("selTools").hidden=!selecting;$("selMode").textContent=selecting?"☑ Done selecting":"☑ Select pets";$("delSel").textContent=`🗑 Delete selected (${sel.size})`;$("delSel").disabled=!sel.size}
+function petRow(col,p,desc,b,equipped){
+ const a=node("article",null,"row"),d=node("div"),left=node("div");left.style.cssText="display:flex;gap:10px;align-items:center";
+ d.append(node("h3",petName(p),p.rarity),node("p",desc));
+ if(selecting&&!equipped){const c=document.createElement("input");c.type="checkbox";c.checked=sel.has(p.id);c.setAttribute("aria-label","Select "+p.name);c.onchange=()=>{c.checked?sel.add(p.id):sel.delete(p.id);selUI()};left.append(c)}
+ left.append(d);const acts=node("div",null,"controls");acts.style.margin="0";acts.append(b);
+ if(!equipped)acts.append(btn("🗑 Delete",()=>deleteOne(p)));
+ a.append(left,acts);col.append(a)
+}
+function deleteOne(p){if(g.equipped.includes(p.id)||!confirm(`Delete ${p.name} (${p.rarity})? This cannot be undone.`))return;g.pets=g.pets.filter(x=>x.id!==p.id);sel.delete(p.id);commit()}
+function deleteSelected(){
+ const set=new Set([...sel].filter(k=>!g.equipped.includes(k)));if(!set.size||!confirm(`Delete ${set.size} selected pet${set.size>1?"s":""}? This cannot be undone.`))return;
+ g.pets=g.pets.filter(p=>!set.has(p.id));sel.clear();commit()
+}
+$("petMin").onclick=()=>{g.fun.petMin=!g.fun.petMin;changed();drawPets()};
+$("selMode").onclick=()=>{selecting=!selecting;if(!selecting)sel.clear();drawPets()};
+$("selRarity").replaceChildren(...["all",...rarity].map(r=>{const o=node("option",r==="all"?"All unequipped":r);o.value=r;return o}));
+$("selGo").onclick=()=>{const r=$("selRarity").value;for(const p of g.pets)if(!g.equipped.includes(p.id)&&(r==="all"||p.rarity===r))sel.add(p.id);drawPets()};
+$("selClear").onclick=()=>{sel.clear();drawPets()};
+$("delSel").onclick=deleteSelected;
+/* Auto-delete settings */
+const DEL_R=["common","uncommon","rare","epic","legendary","mythic"];
+$("autoDelRar").replaceChildren(...DEL_R.map(r=>{const l=node("label"),c=document.createElement("input");c.type="checkbox";c.dataset.r=r;c.onchange=()=>{const t=new Set(g.fun.autoDel);c.checked?t.add(r):t.delete(r);g.fun.autoDel=DEL_R.filter(x=>t.has(x));changed()};l.append(c," "+r);return l}));
+$("autoDelTier").onchange=e=>{g.fun.delTier=Math.min(12,Math.max(1,Math.floor(Number(e.target.value))||12));e.target.value=g.fun.delTier;changed()};
+$("autoDelRp").replaceChildren(...rpEggs.map(e=>{
+ const a=node("div"),row=node("div",null,"controls");a.style.margin="10px 0";a.append(node("strong",`${e.icon} ${e.name}`));
+ const mk=(q,sec)=>{const l=node("label"),c=document.createElement("input");c.type="checkbox";c.dataset.n=q.name;c.onchange=()=>{const t=new Set(g.fun.autoDelRp);c.checked?t.add(q.name):t.delete(q.name);g.fun.autoDelRp=[...t];changed()};l.append(c,` ${q.icon} ${q.name}${sec?" (secret)":""}`);return l};
+ row.append(...e.pets.map(q=>mk(q,false)),...e.secrets.map(q=>mk(q,true)));
+ const all=btn("Tick / untick all non-secret",()=>{const t=new Set(g.fun.autoDelRp),every=e.pets.every(q=>t.has(q.name));e.pets.forEach(q=>every?t.delete(q.name):t.add(q.name));g.fun.autoDelRp=[...t];changed();syncAutoDel()});
+ a.append(row,all);return a}));
+function syncAutoDel(){document.querySelectorAll("#autoDelRp input").forEach(c=>c.checked=g.fun.autoDelRp.includes(c.dataset.n));document.querySelectorAll("#autoDelRar input").forEach(c=>c.checked=g.fun.autoDel.includes(c.dataset.r));$("autoDelTier").value=g.fun.delTier}
+/* Dice: max upgrade + auto roll */
+let autoDiceTimer=0;
+function maxUpgrade(i){
+ const d=g.expansion.dice[i];if(!d)return 0;let n=0;
+ while(d.level<100){const c=upgradeCost(i,d);if(!Number.isFinite(c)||g.clicks<c)break;g.clicks-=c;d.level++;n++;if(d.level>=10)d.milestone=true}
+ if(n){$("rollResult").textContent=`Die ${i+1} gained ${fmt(n)} level${n>1?"s":""} and is now level ${d.level}.`;commit()}
+ return n
+}
+function maxAllDice(){
+ const ds=g.expansion.dice;let n=0;
+ for(;;){let bi=-1,bc=Infinity;ds.forEach((d,i)=>{if(d.level<100){const c=upgradeCost(i,d);if(c<bc){bc=c;bi=i}}});
+  if(bi<0||!(g.clicks>=bc))break;g.clicks-=bc;const d=ds[bi];d.level++;n++;if(d.level>=10)d.milestone=true}
+ if(n){$("rollResult").textContent=`Upgraded your dice ${fmt(n)} time${n>1?"s":""} in total.`;commit()}
+}
+function cycleCost(i,d){let t=0;for(let l=d.level;l<100;l++)t+=upgradeCost(i,{...d,level:l});return t}
+function ascendLoop(idx){
+ const ds=g.expansion.dice;let n=0,moved=true;
+ while(moved){moved=false;for(const i of idx){const d=ds[i];if(!d||d.asc>=900)continue;
+  if(d.level<100){const c=cycleCost(i,d);if(!Number.isFinite(c)||g.clicks<c)continue;g.clicks-=c}
+  d.level=0;d.asc++;d.milestone=true;n++;moved=true}}
+ return n
+}
+function maxAscend(i){
+ const d=g.expansion.dice[i];if(!d||!confirm(`Max ascend die ${i+1}? It will upgrade to level 100 and ascend again and again for as long as you can afford it. Each ascension resets its level to 0 and doubles its permanent bonus.`))return;
+ const n=ascendLoop([i]);if(n){$("rollResult").textContent=`Die ${i+1} ascended ${fmt(n)} time${n>1?"s":""} and is now at ascension ${d.asc}.`;commit()}
+}
+function maxAscendAll(){
+ const ds=g.expansion.dice;if(!confirm("Max ascend all dice? Your dice take turns upgrading to level 100 and ascending for as long as you can afford it. Each ascension resets a die's level to 0 and doubles its permanent bonus."))return;
+ const n=ascendLoop(ds.map((_,i)=>i));if(n){$("rollResult").textContent=`Ascended your dice ${fmt(n)} time${n>1?"s":""} in total.`;commit()}
+}
+let treeMsg="";
+function skillOffers(){
+ const out=[],tier=1+Math.min(...core.map(([k])=>rank(k)));
+ for(const [,items] of branches)items.forEach(([k],j)=>{if(j&&rank(items[j-1][0])<tier)return;if(rank(k)<tier)out.push({k,cost:(75+j*50)*tier})});
+ for(const [,items] of extra)for(let j=0;j<items.length;j++){const [k,,,max]=items[j];if(j&&rank(items[j-1][0])<3)break;if(rank(k)<max)out.push({k,cost:skillCost(j,rank(k))})}
+ return out
+}
+function maxAllSkills(){
+ const x=g.expansion;if(!x.root)return;let n=0,spent=0;
+ while(n<2000){const o=skillOffers().filter(q=>q.cost<=g.rebirthPoints).reduce((a,b)=>!a||b.cost<a.cost?b:a,null);if(!o)break;g.rebirthPoints-=o.cost;spent+=o.cost;x.ranks[o.k]++;n++}
+ if(n){treeMsg=`Max upgrade: bought ${fmt(n)} rank${n>1?"s":""} for ${fmt(spent)} RP${n>=2000?" (stopped at 2,000 ranks, press again to continue)":""}.`;commit()}
+}
+function maxSkill(k,j,max){
+ const x=g.expansion;let n=0,spent=0;
+ while(x.ranks[k]<max){const c=skillCost(j,x.ranks[k]);if(!(g.rebirthPoints>=c))break;g.rebirthPoints-=c;spent+=c;x.ranks[k]++;n++}
+ if(n){treeMsg=`Bought ${fmt(n)} rank${n>1?"s":""} for ${fmt(spent)} RP.`;commit()}
+}
+function autoDiceUI(){const own=g.permanent.autoDice>0;$("autoDiceBar").hidden=!own;$("autoDiceHint").hidden=own;$("autoDiceBtn").textContent=`🔁 Auto roll all dice: ${own&&g.fun.autoDiceOn?"ON":"OFF"}`}
+function autoDiceLoop(){
+ clearTimeout(autoDiceTimer);if(!g.fun.autoDiceOn)return;
+ if(!g.permanent.autoDice){g.fun.autoDiceOn=false;autoDiceUI();return}
+ if(g.expansion.dice.length&&!rolling)rollDice(g.expansion.dice.map((_,i)=>i));
+ autoDiceTimer=setTimeout(autoDiceLoop,rolling?400:1000)
+}
+$("autoDiceBtn").onclick=()=>{g.fun.autoDiceOn=!g.fun.autoDiceOn;changed();autoDiceUI();autoDiceLoop()};
+setTimeout(()=>{autoDiceUI();autoDiceLoop()},800);
+$("autoStopBtn").onclick=()=>stopAuto();
+$("result").addEventListener("close",()=>{clearTimeout(revealTimer);$("result").classList.remove("glow")});
+function fuseThree(group){
+ const parents=group.slice(0,3);
+ if(parents.length!==3||parents.some(p=>!g.pets.includes(p)||g.equipped.includes(p.id)))return;
+ const first=parents[0];if(!confirm(`Fuse three ${first.name} pets? This cannot be undone.`))return;
+ const bonuses=first.bonuses.map(b=>({type:b.type,value:1.5*Math.max(...parents.flatMap(p=>p.bonuses).filter(v=>v.type===b.type).map(v=>v.value))}));
+ const fused={...first,id:id(),fusionTier:first.fusionTier+1,bonuses};
+ g.pets=g.pets.filter(p=>!parents.includes(p));g.pets.push(fused);commit();
+ result("Fusion complete!",fused.icon||"🐾",petName(fused)+" — "+bonuses.map(bonusText).join(" · "))
+}
+function drawPets(){petMinUI();selUI();
+ const eq=$("equipped"),col=$("collection"),fus=$("fusion");for(const r of [eq,col,fus])r.replaceChildren();
+ $("eqTitle").textContent=`Equipped Pets (${g.equipped.length}/${slots()})`;$("petTitle").textContent=`Pet Collection (${g.pets.length})`;$("best").disabled=!g.pets.length;
+ const groups=new Map();
+ for(const p of g.pets){const equipped=g.equipped.includes(p.id),desc=`${p.rarity} · ${p.bonuses.map(bonusText).join(" · ")}`;
+ const toggle=()=>{if(g.equipped.includes(p.id))g.equipped=g.equipped.filter(k=>k!==p.id);else if(g.equipped.length<slots())g.equipped.push(p.id);commit()};
+ const b=btn(equipped?"Unequip":"Equip",toggle);b.disabled=!equipped&&g.equipped.length>=slots();if(!g.fun.petMin)petRow(col,p,desc,b,equipped);
+ if(equipped)row(eq,petName(p),desc,btn("Unequip",toggle),p.rarity);
+ else{const k=JSON.stringify([p.name,p.rarity,p.fusionTier]);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(p)}}
+ for(const group of groups.values()){const b=btn("Fuse three",()=>fuseThree(group));b.disabled=group.length<3;row(fus,petName(group[0]),`${group.length} unequipped · 3 required`,b)}
+ if(!eq.children.length)eq.append(node("p","No pets equipped."));if(!col.children.length&&!g.pets.length)col.append(node("p","Hatch an egg to start your collection."));if(!fus.children.length)fus.append(node("p","Unequipped pets appear here."))
+}
+function drawShops(){for(const k of ["regular","permanent","arenaShop","potions"])$(k).replaceChildren();
+ for(const [k,n,base,growth,rate] of reg){const lv=g.regular[k],c=Math.ceil(base*growth**lv*(1-.05*g.permanent.market)/((1+.1*rank("supplies"))*(1+.08*rank("haggler"))));row($("regular"),`${n} · ${lv} owned`,rate?`+${rate} idle clicks/sec`:"+1 base click/key",priceButton(`Buy · ${fmt(c)}`,c,()=>spend(c,()=>g.regular[k]++)))}
+ for(const [k,n,base,step,max,desc] of perm){const lv=g.permanent[k],c=base+step*lv,b=lv>=max?btn("Max level",()=>{}):rpButton("Buy",c,()=>g.permanent[k]++);if(lv>=max)b.disabled=true;row($("permanent"),`${n} · ${lv}/${max}`,desc,b)}
+ for(const [k,n,base,desc] of arenaUp){const lv=g.arenaUpgrades[k],c=Math.ceil(base*1.8**lv);row($("arenaShop"),`${n} · Level ${lv}`,desc,priceButton(`Buy · ${fmt(c)}`,c,()=>spend(c,()=>g.arenaUpgrades[k]++)))}
+ for(const [k,n,desc] of pot){const a=node("article"),t=node("p"),b=priceButton("Buy · "+fmt(potCost()),potCost(),()=>spend(potCost(),()=>g.potions[k]=Date.now()+150000*(1+.1*rank("supplies"))*(1+.1*rank("brew"))));t.id="timer-"+k;b.id="buy-"+k;a.append(node("h3",n),node("p",desc),t,b);$("potions").append(a)}
+ potionTimers();$("arenaInfo").textContent=`${ballCount()} balls · ${fmt(bounce()*mult())} clicks per bounce.`
+}
+function potionTimers(){for(const [k] of pot){const s=Math.max(0,Math.ceil((g.potions[k]-Date.now())/1000));$("timer-"+k).textContent=s?`Active · ${s}s remaining`:"Inactive";$("buy-"+k).textContent=(s?"Refresh":"Buy")+" · "+fmt(potCost())}}
+function drawAchievements(){const a=$("achievements");a.replaceChildren();let count=0;for(const [k,n,d,key,idle,flat] of ach){const done=g.achievements[k];if(done)count++;const r=node("article",null,done?"done":"");r.append(node("h3",(done?"✅ ":"🔒 ")+n),node("p",d),node("small",[key&&`+${fmt(key*100)}% key`,idle&&`+${fmt(idle*100)}% idle`,flat&&`+${flat} idle/sec`].filter(Boolean).join(" · ")));a.append(r)}$("achProgress").textContent=`${count}/${ach.length} completed · Bonuses survive rebirth.`}
+function orbitVisual(){const full=g.speedUpgrades===20;$("orbitCore").textContent=full?"Full ring":Math.floor(100*g.orbitPhase)+"%";
+ if(!full&&!matchMedia("(prefers-reduced-motion: reduce)").matches)for(const r of $("orbitDisplay").querySelectorAll(".ring"))r.style.transform=`rotate(${360*g.orbitPhase+Number(r.dataset.offset)}deg)`}
+function drawOrbit(){const full=g.speedUpgrades===20,rings=1+g.ringUpgrades;$("unlockOrbit").hidden=g.orbitUnlocked;$("orbitPanel").hidden=!g.orbitUnlocked;
+ if(!g.orbitUnlocked)return;const d=$("orbitDisplay");d.querySelectorAll(".ring").forEach(r=>r.remove());d.classList.toggle("full",full);
+ for(let i=0;i<rings;i++){const r=node("span",null,"ring");r.style.inset=(3+i*3.5)+"%";r.dataset.offset=i*29;d.append(r)}
+ $("orbitInfo").textContent=`${rings} ring${rings===1?"":"s"} · ${fmt(ringPay()*mult())} clicks ${full?"per second":`every ${fmt(duration())} seconds`}`;
+ $("speedUpgrade").textContent=full?"Speed · MAX":`Speed ${g.speedUpgrades}/20 · ${fmt(speedCost())} clicks`;
+ $("ringUpgrade").textContent=rings===10?"Rings · MAX":`Add ring · ${fmt(ringCost())} clicks`;orbitVisual()}
+function render(){drawFun();drawDice();drawTree();drawEggs();drawPets();drawShops();drawOrbit();drawAchievements();$("unlockArena").hidden=g.arcadeUnlocked;$("arenaPanel").hidden=!g.arcadeUnlocked;economy()}
+let combo=0,lastTap=0,lastKey="",luckyKey="k",luckyAt=0,spinning=false,boltTimer=0;
+document.addEventListener("keydown",e=>{lastKey=e.key.toLowerCase()},true);
+function tap(){
+ const now=Date.now();combo=now-lastTap>1500?1:combo+1;lastTap=now;
+ const hot=lastKey&&lastKey===luckyKey,crit=Math.random()<.03,n=powers()[0]*(1+Math.min(.5,combo*.005))*(hot?5:1)*(crit?10:1);lastKey="";
+ g.keysPressed++;g.fun.bestCombo=Math.max(g.fun.bestCombo,combo);changed();earn(n);quest("keys");quest("combo",combo,true);
+ $("last").textContent=`Earned ${fmt(n)} clicks.${hot?" ⭐ Lucky key ×5!":""}${crit?" 💥 CRIT ×10!":""}`;economy()
+}
+/* Quests */
+const qDefs=[["keys","Press {n} keys",[150,300,600]],["spins","Spin the slots {n} times",[3,5,8]],["bolts","Catch {n} lightning bolts",[1,2,3]],["combo","Reach a {n}-key combo",[30,60,100]],["rolls","Roll dice {n} times",[3,6,10]]];
+const qReward=()=>Math.max(2500,powers()[1]*600+powers()[0]*40),qText=q=>(qDefs.find(d=>d[0]===q.t)||qDefs[0])[1].replace("{n}",fmt(q.n));
+function newQuest(skip){const pool=qDefs.filter(([t])=>t!==skip&&(t!=="rolls"||g.expansion.dice.length)),[t,,ns]=pool[Math.floor(Math.random()*pool.length)];return {t,n:ns[Math.floor(Math.random()*ns.length)],p:0}}
+function quest(t,a=1,max=false){for(const q of g.fun.quests)if(q.t===t&&q.p<q.n)q.p=Math.min(q.n,max?Math.max(q.p,a):q.p+a)}
+function claimQuest(i){const q=g.fun.quests[i];if(!q||q.p<q.n)return;const n=qReward();earn(n);g.rebirthPoints+=1;g.fun.done++;g.fun.quests[i]=newQuest(q.t);$("last").textContent=`📜 Quest complete! +${fmt(n)} clicks and +1 RP.`;commit()}
+/* Daily gift */
+const GIFT_MS=20*3600e3;
+function giftInfo(){const f=g.fun,now=Date.now(),next=f.lastGift&&now-f.lastGift<48*3600e3?f.streak+1:1,day=Math.min(7,next);return {ready:now-f.lastGift>=GIFT_MS,next,day,n:Math.max(50000,powers()[1]*1800)*(1+.25*(day-1))}}
+function claimGift(){const i=giftInfo();if(!i.ready)return;g.fun.streak=i.next;g.fun.lastGift=Date.now();earn(i.n);g.rebirthPoints+=i.day;$("last").textContent=`🎁 Day ${i.next} gift: +${fmt(i.n)} clicks and +${i.day} RP!`;commit()}
+/* Lightning bolts */
+function scheduleBolt(){clearTimeout(boltTimer);boltTimer=setTimeout(spawnBolt,(40+Math.random()*60)*1000)}
+function spawnBolt(){if(document.hidden||$("bolt")){scheduleBolt();return}
+ const b=node("button","⚡");b.id="bolt";b.type="button";b.setAttribute("aria-label","Lightning bolt bonus, click to catch it");b.style.left=(6+Math.random()*80)+"vw";b.style.top=(15+Math.random()*60)+"vh";
+ const gone=setTimeout(()=>{b.remove();scheduleBolt()},12000);
+ b.onclick=()=>{clearTimeout(gone);b.remove();g.fun.bolts++;quest("bolts");
+  if(Math.random()<.5){const n=Math.max(5000,powers()[1]*900+powers()[0]*60);earn(n);$("last").textContent=`⚡ Lucky bolt! +${fmt(n)} clicks.`}
+  else{frenzyUntil=Date.now()+20000;$("last").textContent="⚡ FRENZY! All income ×5 for 20 seconds."}
+  commit();scheduleBolt()};document.body.append(b)}
+/* Slots */
+const sym=["🍒","🍋","🔔","⭐","💎","7️⃣"],pay=[4,6,10,20,40,100],bets=[1e3,1e5,1e7,1e9,1e11];
+function spin(bet){
+ if(spinning||g.clicks<bet)return;spinning=true;g.clicks-=bet;g.fun.spins++;quest("spins");changed();
+ const r=[0,1,2].map(()=>Math.floor(Math.random()*6)),done=()=>{
+  spinning=false;const [x,y,z]=r;let win=0,txt="No match. Try again!";
+  if(x===y&&y===z){win=bet*pay[x]*(active("luck")?1.1:1);txt=`JACKPOT! ${sym[x].repeat(3)} pays ×${pay[x]}!`}
+  else if(x===y||y===z||x===z){win=Math.floor(bet*.2);txt="A pair: ×0.2 back."}
+  if(win){g.clicks+=win;g.bestBalance=Math.max(g.bestBalance,g.clicks);txt+=` +${fmt(win)} clicks.`}
+  $("slotMsg").textContent=txt;commit();autoNext(x===y&&y===z)};
+ const els=[...document.querySelectorAll("#reels .reel")];
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches){els.forEach((e,k)=>e.textContent=sym[r[k]]);done();return}
+ $("slotMsg").textContent="Spinning…";const t0=performance.now(),timer=setInterval(()=>{
+  const t=performance.now()-t0;let busy=false;
+  els.forEach((e,k)=>{if(t<600+k*300){busy=true;e.classList.add("tumble");e.textContent=sym[Math.floor(Math.random()*6)]}else{e.classList.remove("tumble");e.textContent=sym[r[k]]}});
+  if(!busy){clearInterval(timer);setTimeout(done,200)}},80)
+}
+function drawFun(){
+ const f=g.fun;while(f.quests.length<3)f.quests.push(newQuest());
+ $("slotBets").replaceChildren(...bets.map(b=>priceButton(`Bet ${fmt(b)}`,b,()=>{autoBet=b;autoUI();spin(b)})));
+ $("payouts").replaceChildren(...sym.map((s,i)=>node("li",`${s.repeat(3)} pays ×${pay[i]}`)),node("li","Any pair returns ×0.2 · Luck Potion: +10% on three of a kind"));
+ $("questList").replaceChildren(...f.quests.map((q,i)=>{const a=node("article"),t=node("p"),b=btn("Claim",()=>claimQuest(i));t.id="qt"+i;b.id="qb"+i;a.append(t,b);return a}));
+ funTick()
+}
+function funTick(){
+ const now=Date.now(),f=g.fun,c=now-lastTap>1500?0:combo;
+ if(now>luckyAt){luckyKey="abcdefghijklmnopqrstuvwxyz"[Math.floor(Math.random()*26)];luckyAt=now+20000}
+ $("comboInfo").textContent=`🔥 Combo ${c} (+${fmt(Math.min(50,c*.5))}% key clicks) · Best ${f.bestCombo}`;
+ $("luckyInfo").textContent=`⭐ Lucky key: ${luckyKey.toUpperCase()} (×5) · changes in ${Math.ceil((luckyAt-now)/1000)}s`;
+ $("frenzyInfo").textContent=now<frenzyUntil?`⚡ FRENZY ×5 · ${Math.ceil((frenzyUntil-now)/1000)}s left`:`⚡ Lightning bolts show up every minute or so. Caught: ${f.bolts}`;
+ const gi=giftInfo(),gb=$("giftBtn"),left=Math.max(0,GIFT_MS-(now-f.lastGift));gb.disabled=!gi.ready;
+ $("giftInfo").textContent=gi.ready?`Ready! Day ${gi.next} reward: ${fmt(gi.n)} clicks + ${gi.day} RP.`:`Next gift in ${Math.floor(left/3600e3)}h ${Math.floor(left%3600e3/6e4)}m · Streak: ${f.streak}`;
+ f.quests.forEach((q,i)=>{const t=$("qt"+i),b=$("qb"+i);if(!t)return;t.textContent=`${qText(q)} · ${fmt(q.p)}/${fmt(q.n)}`;b.disabled=q.p<q.n;b.textContent=q.p<q.n?"In progress":"Claim reward"})
+}
+/* Auto-spin */
+let autoOn=false,autoBet=1e3;
+function autoUI(){$("autoBtn").textContent=`Auto-spin · bet ${fmt(autoBet)}: ${autoOn?"ON":"OFF"}`}
+function autoNext(jp){
+ if(!autoOn)return;
+ if(jp&&$("autoStop").checked){autoOn=false;autoUI();return}
+ if(g.clicks<autoBet){autoOn=false;autoUI();$("slotMsg").textContent+=" Auto-spin stopped: not enough clicks.";return}
+ setTimeout(()=>{if(autoOn&&!spinning)spin(autoBet)},500)
+}
+$("autoBtn").onclick=()=>{autoOn=!autoOn;if(autoOn&&!spinning){if(g.clicks>=autoBet)spin(autoBet);else{autoOn=false;$("slotMsg").textContent="Not enough clicks for that bet."}}autoUI()};
+/* KeyCoin market */
+const hist=[];
+const coinCap=()=>Math.max(1e5,powers()[1]*300);
+function coinStep(){const f=g.fun;f.coinPrice=Math.min(500,Math.max(20,f.coinPrice*Math.exp((Math.random()-.5)*.2-.04*Math.log(f.coinPrice/100))));hist.push(f.coinPrice);if(hist.length>24)hist.shift();changed()}
+function marketUI(){
+ const f=g.fun,pr=f.coinPrice,lo=Math.min(...hist,pr),hi=Math.max(...hist,pr),room=coinCap()-f.coins*pr;
+ $("coinChart").textContent=hist.map(v=>"▁▂▃▄▅▆▇█"[Math.min(7,Math.floor(7.99*(v-lo)/Math.max(1e-9,hi-lo)))]).join("");
+ $("coinInfo").textContent=`Price: ${fmt(Math.round(pr*100)/100)} clicks/coin · You hold ${fmt(Math.round(f.coins*100)/100)} coins (worth ${fmt(Math.round(f.coins*pr))}) · Room to buy: ${fmt(Math.max(0,Math.round(room)))}`;
+ $("buyCoins").disabled=Math.min(g.clicks,room)<1;$("sellHalf").disabled=$("sellAll").disabled=!(f.coins>0)
+}
+function buyCoins(){const f=g.fun,spend=Math.min(g.clicks,coinCap()-f.coins*f.coinPrice);if(!(spend>=1))return;g.clicks-=spend;f.coins+=spend*.98/f.coinPrice;commit()}
+function sellCoins(share){const f=g.fun,c=f.coins*share;if(!(c>0))return;f.coins-=c;g.clicks+=c*f.coinPrice*.98;g.bestBalance=Math.max(g.bestBalance,g.clicks);commit()}
+$("buyCoins").onclick=buyCoins;$("sellHalf").onclick=()=>sellCoins(.5);$("sellAll").onclick=()=>sellCoins(1);
+/* Prize wheel */
+const WHEEL_MS=30*60e3,prizes=[[40,"💰","clicks"],[25,"💎","big"],[15,"✨","rp"],[10,"🍀","luck"],[7,"⚡","frenzy"],[3,"👑","jackpot"]];let wheelBusy=false;
+function spinWheel(){
+ const f=g.fun;if(wheelBusy||Date.now()-f.wheelAt<WHEEL_MS)return;
+ let r=Math.random()*100,k=0;while(k<5&&r>=prizes[k][0])r-=prizes[k++][0];
+ const [,icon,kind]=prizes[k],base=Math.max(10000,powers()[1]*900+powers()[0]*50);
+ const award=()=>{wheelBusy=false;f.wheelAt=Date.now();let t;
+  if(kind==="clicks"){earn(base);t=`+${fmt(base)} clicks`}else if(kind==="big"){earn(base*4);t=`+${fmt(base*4)} clicks`}
+  else if(kind==="rp"){g.rebirthPoints+=5;t="+5 RP"}else if(kind==="luck"){g.potions.luck=Date.now()+150000;t="a free Luck Potion (150s)"}
+  else if(kind==="frenzy"){frenzyUntil=Date.now()+30000;t="a 30s FRENZY (×5 income)"}else{g.rebirthPoints+=50;t="+50 RP JACKPOT"}
+  $("wheelFace").textContent=icon;$("last").textContent=`🎡 Prize wheel: ${t}!`;commit()};
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches){award();return}
+ wheelBusy=true;const t0=performance.now(),timer=setInterval(()=>{if(performance.now()-t0<1500)$("wheelFace").textContent=prizes[Math.floor(Math.random()*6)][1];else{clearInterval(timer);award()}},90)
+}
+function wheelUI(){const left=Math.max(0,WHEEL_MS-(Date.now()-g.fun.wheelAt));$("wheelBtn").disabled=wheelBusy||left>0;$("wheelInfo").textContent=left>0?`Next free spin in ${Math.floor(left/60000)}m ${Math.floor(left%60000/1000)}s`:"Free spin ready!"}
+$("wheelBtn").onclick=spinWheel;
+/* Offline earnings: 50% of idle income while away, up to 8 hours */
+function offlineCatchUp(){
+ const f=g.fun,now=Date.now(),was=f.lastSeen;f.lastSeen=now;if(!was)return;
+ const secs=Math.min(8*3600,(now-was)/1000);if(secs<120)return;
+ const n=powers()[1]*secs*.5;if(n>0&&earn(n))$("last").textContent=`👋 Welcome back! +${fmt(n)} clicks from ${Math.floor(secs/60)} minutes away (50% idle rate).`
+}
+function moreTick(){document.querySelectorAll("[data-rp]").forEach(b=>b.disabled=g.rebirthPoints<Number(b.dataset.rp));if(!document.hidden)g.fun.lastSeen=Date.now();autoUI();marketUI();wheelUI()}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)offlineCatchUp()});
+setInterval(moreTick,500);setInterval(coinStep,3000);setTimeout(()=>{offlineCatchUp();moreTick()},400);
+$("giftBtn").onclick=claimGift;setInterval(funTick,500);scheduleBolt();
+on("tap",tap);document.addEventListener("keydown",e=>{if(e.repeat||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||document.querySelector("dialog[open]")||e.target.closest?.("input,textarea,select,[contenteditable=true]"))return;
+ if(e.key.length!==1||e.key===" "&&e.target.closest?.("button,a,summary"))return;if(e.key===" ")e.preventDefault();tap()});
+on("best",()=>{const score=p=>p.bonuses.reduce((s,b)=>s+(b.type==="keyFlat"?b.value/(1+.25*g.rebirthCount):b.value),0);g.equipped=[...g.pets].sort((a,b)=>score(b)-score(a)).slice(0,slots()).map(p=>p.id);commit()});
+for(const [tab,permanent] of [["regTab",false],["permTab",true]])on(tab,()=>{$("regular").hidden=permanent;$("permanent").hidden=!permanent;$("regTab").setAttribute("aria-pressed",String(!permanent));$("permTab").setAttribute("aria-pressed",String(permanent))});
+on("rebirth",()=>{const n=reward();if(!n)return;g.rebirthPoints+=n;g.rebirthCount++;g.clicks=g.runEarned=0;for(const [k] of reg)g.regular[k]=0;g.clicks=5000*rank("headstart");commit();$("last").textContent=`Rebirth complete! Earned ${fmt(n)} RP.`});
+on("unlockArena",()=>{if(!g.arcadeUnlocked)spend(25000,()=>g.arcadeUnlocked=true)});
+on("unlockOrbit",()=>{if(!g.orbitUnlocked)spend(1e7,()=>g.orbitUnlocked=true)});
+on("speedUpgrade",()=>{if(g.orbitUnlocked&&g.speedUpgrades<20)spend(speedCost(),()=>g.speedUpgrades++)});
+on("ringUpgrade",()=>{if(g.orbitUnlocked&&g.ringUpgrades<9)spend(ringCost(),()=>g.ringUpgrades++)});
+for(const b of document.querySelectorAll("[data-close]"))b.onclick=()=>$(b.dataset.close).close();
+on("settingsButton",()=>$("settings").showModal());
+function volumes(){for(const [k,input,label] of [["sfx","sfx","sfxPct"],["master","master","masterPct"],["music","musicVol","musicPct"]]){$(input).value=cfg[k];$(label).textContent=Math.round(100*cfg[k])+"%"}$("music").volume=cfg.music*cfg.master;$("animations").textContent="Hatch animations: "+(cfg.eggAnimations?"On":"Off");$("animations").setAttribute("aria-pressed",String(cfg.eggAnimations))}
+for(const [k,i] of [["sfx","sfx"],["master","master"],["music","musicVol"]])$(i).oninput=()=>{cfg[k]=Number($(i).value);put(SET,cfg);volumes()};
+on("animations",()=>{cfg.eggAnimations=!cfg.eggAnimations;put(SET,cfg);volumes()});
+on("reset",()=>{if(confirm("Reset only your current click balance to zero?")){g.clicks=0;commit();$("last").textContent="Click balance reset. Upgrades and run earnings kept."}});
+on("safeButton",()=>{$("code").value="";$("safeMsg").textContent="";$("safe").showModal()});
+$("gate").onsubmit=e=>{e.preventDefault();if($("code").value!=="1931"){$("safeMsg").textContent="Incorrect code.";return}$("gate").hidden=true;$("adjust").hidden=false};
+on("lock",()=>{$("gate").hidden=false;$("adjust").hidden=true;$("code").value=""});
+for(const [k,name,lo,hi,step] of adminDefs){const l=node("label",name),i=node("input");i.type="number";i.min=lo;i.max=hi;i.step=step;i.value=admin[k]??"";i.placeholder="Normal game value";l.append(i);$("adminFields").append(l);
+ i.onchange=()=>{const v=i.valueAsNumber;admin[k]=Number.isFinite(v)?clamp(step===1?Math.floor(v):v,lo,hi):k==="ballSpeed"?1:null;i.value=admin[k]??"";put(ADM,admin);render()}}
+const audio=$("music"),tracks=[];let selected=-1,playToken=0;
+function playlist(){const root=$("playlist");root.replaceChildren();tracks.forEach((t,i)=>{const r=node("div",null,"row"),b=btn((selected===i?"▶ ":"")+t.name,()=>select(i,true));if(selected===i)b.className="current";
+ r.append(b,btn("Remove",()=>{const was=!audio.paused,old=tracks.splice(i,1)[0];if(i===selected)select(tracks.length?Math.min(i,tracks.length-1):-1,was);else if(i<selected)selected--;URL.revokeObjectURL(old.url);playlist()}));root.append(r)});
+ $("trackName").textContent=tracks[selected]?"Selected: "+tracks[selected].name:"Add music to start a playlist.";$("play").textContent=audio.paused?"Play":"Pause";for(const k of ["prev","next","play"])$(k).disabled=!tracks.length}
+async function select(i,play){const token=++playToken;audio.pause();selected=i;if(i<0){audio.removeAttribute("src");audio.load();playlist();return}audio.src=tracks[i].url;playlist();if(play)try{await audio.play()}catch{if(token===playToken)$("trackName").textContent="Playback did not start. Try Play or choose another file."}}
+$("files").onchange=e=>{for(const f of e.target.files)tracks.push({name:f.name,url:URL.createObjectURL(f)});e.target.value="";if(selected<0&&tracks.length)select(0,true);else playlist()};
+on("play",async()=>{if(audio.paused){try{await audio.play()}catch{$("trackName").textContent="Could not play this file."}}else audio.pause()});
+for(const [k,dir] of [["prev",-1],["next",1]])on(k,()=>select((selected+dir+tracks.length)%tracks.length,true));
+audio.onended=()=>{if(tracks.length)select((selected+1)%tracks.length,true)};audio.onplay=audio.onpause=()=>{$("play").textContent=audio.paused?"Play":"Pause"};
+let balls=[],lastFrame=performance.now(),lastSound=0,ac=null;
+document.addEventListener("pointerdown",()=>{try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac??=new A();if(ac.state==="suspended")ac.resume().catch(()=>{})}catch{}},{passive:true});
+function dink(now){if(!ac||ac.state!=="running"||now-lastSound<80||!cfg.master||!cfg.sfx)return;lastSound=now;const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=880;v.gain.setValueAtTime(.025*cfg.master*cfg.sfx,ac.currentTime);v.gain.exponentialRampToValueAtTime(.00001,ac.currentTime+.07);o.connect(v);v.connect(ac.destination);o.start();o.stop(ac.currentTime+.075);o.onended=()=>{o.disconnect();v.disconnect()}}
+const ctx=$("arena").getContext("2d");
+function frame(now){const dt=Math.min(.05,(now-lastFrame)/1000);lastFrame=now;
+ if(g.arcadeUnlocked&&ctx){const n=ballCount();while(balls.length<n){const a=Math.random()*Math.PI*2;balls.push({x:150+60*Math.random(),y:150+60*Math.random(),dx:Math.cos(a),dy:Math.sin(a)})}balls.length=n;
+ const travel=Math.min(140,Math.hypot(2.1,1.5)*60*admin.ballSpeed*1.1**g.arenaUpgrades.speed*(1+.06*rank("pace"))*dt);let hits=0;
+ ctx.clearRect(0,0,360,360);ctx.beginPath();ctx.arc(180,180,166,0,Math.PI*2);ctx.strokeStyle="#7884c4";ctx.stroke();
+ balls.forEach((b,i)=>{b.x+=b.dx*travel;b.y+=b.dy*travel;const x=b.x-180,y=b.y-180,d=Math.hypot(x,y);
+ if(d>=155){const nx=x/d,ny=y/d,dot=b.dx*nx+b.dy*ny;if(dot>0){b.dx-=2*dot*nx;b.dy-=2*dot*ny;hits++}b.x=180+154.9*nx;b.y=180+154.9*ny}
+ ctx.beginPath();ctx.arc(b.x,b.y,11,0,Math.PI*2);ctx.fillStyle=["#ff7b91","#ffd166","#76e7c4","#79aaff","#d59aff","#ff9c62"][i%6];ctx.fill()});if(hits){earn(hits*bounce()*mult());dink(now)}
+ }requestAnimationFrame(frame)}
+let lastTick=performance.now(),lastLuck=active("luck"),lastBoost=active("clicks");
+function tick(){const now=performance.now(),dt=Math.min(1,(now-lastTick)/1000);lastTick=now;
+ let income=powers()[1]*dt;if(g.orbitUnlocked){if(g.speedUpgrades===20)income+=ringPay()*dt*mult();else{g.orbitPhase+=dt/duration();const rev=Math.floor(g.orbitPhase);g.orbitPhase-=rev;income+=rev*ringPay()*mult();orbitVisual();changed()}}
+ earn(income);if(active("luck")!==lastLuck){lastLuck=active("luck");drawEggs()}if(active("clicks")!==lastBoost){lastBoost=active("clicks");drawOrbit();$("arenaInfo").textContent=`${ballCount()} balls · ${fmt(bounce()*mult())} clicks per bounce.`}economy()}
+let boardRequest=0;
+async function leaderboard(){const seq=++boardRequest;const lists=[$("leaderboardList"),$("microList")];try{if(!db)throw Error();const {data,error}=await db.from("game_profiles").select("username,score").order("score",{ascending:false}).limit(10);if(error)throw error;if(seq!==boardRequest)return;
+ lists.forEach((list,j)=>{list.replaceChildren();for(const [i,r] of data.slice(0,j?5:10).entries()){const li=node("li");li.append(node("span",`${i+1}. ${r.username}`),node("span",fmt(Number(r.score)||0)));list.append(li)}if(!data.length)list.append(node("li","No scores yet."))})
+ }catch{if(seq===boardRequest)for(const list of lists)list.replaceChildren(node("li","Leaderboard unavailable."))}}
+on("reloadScores",leaderboard);
+function authUI(){$("authForm").hidden=!!user;$("signout").hidden=!user;$("signin").disabled=$("signup").disabled=!db||authBusy}
+async function session(s){const u=s?.user||null;if(u&&user?.id===u.id)return;
+ const token=++epoch;ready=false;user=u;knownBest=0;authUI();
+ if(!u){$("authStatus").textContent="Signed out. Progress saves in this browser.";return}
+ $("authStatus").textContent="Loading account progress…";
+ try{const [p,v]=await Promise.all([db.from("game_profiles").select("username,score").eq("id",u.id).maybeSingle(),db.from("game_saves").select("save_data").eq("user_id",u.id).maybeSingle()]);
+ if(token!==epoch)return;if(p.error||v.error||!p.data)throw Error("Could not load the profile or cloud save.");
+ if(v.data?.save_data){g=restore(v.data.save_data);$("rollResult").textContent="";balls=[];lastTick=performance.now();if($("result").open)$("result").close()}
+ knownBest=Number(p.data.score)||0;ready=true;commit();uploaded=v.data?.save_data?revision:revision-1;
+ $("authStatus").textContent=`Signed in as ${p.data.username}.`;$("saveStatus").textContent=v.data?.save_data?"Account progress loaded.":"Browser progress queued for cloud save."
+ }catch(e){if(token===epoch)$("authStatus").textContent=e.message+" Cloud writes paused; sign out and back in to retry."}}
+async function sync(){if(!ready||!user||busy||uploaded===revision)return;busy=true;const token=epoch,uid=user.id,rev=revision,snapshot=JSON.parse(JSON.stringify(g));
+ try{const r=await db.from("game_saves").upsert({user_id:uid,save_data:snapshot},{onConflict:"user_id"});if(r.error)throw r.error;if(epoch!==token)return;
+ const score=Math.floor(snapshot.bestBalance);if(score>knownBest){const q=await db.from("game_profiles").update({score}).eq("id",uid).lt("score",score);if(q.error)throw q.error;if(epoch!==token)return;knownBest=score;leaderboard()}
+ uploaded=rev;$("saveStatus").textContent="Progress synced to your account."
+ }catch{if(token===epoch)$("saveStatus").textContent="Cloud sync failed; retrying while this game is open."}finally{busy=false}}
+async function authenticate(signup){if(authBusy||!db||!$("authForm").reportValidity())return;const email=$("email").value.trim(),password=$("password").value,username=$("username").value.trim();
+ if(signup&&!/^[A-Za-z0-9_]{3,20}$/.test(username)){$("authStatus").textContent="Choose a 3–20 character username using letters, numbers, or underscores.";return}
+ authBusy=true;authUI();try{const options={data:{username}};if(/^https?:$/.test(location.protocol))options.emailRedirectTo=location.origin+location.pathname;
+ const r=signup?await db.auth.signUp({email,password,options}):await db.auth.signInWithPassword({email,password});if(r.error)throw r.error;$("password").value="";
+ if(r.data.session)await session(r.data.session);else $("authStatus").textContent="Check your email to confirm your account, then sign in."
+ }catch(e){$("authStatus").textContent=e.message}finally{authBusy=false;authUI()}}
+$("authForm").onsubmit=e=>{e.preventDefault();authenticate(false)};on("signup",()=>authenticate(true));
+on("signout",async()=>{if(!db)return;$("signout").disabled=true;try{localSave();while(busy)await new Promise(r=>setTimeout(r,50));await sync();if(ready&&revision!==uploaded&&!confirm("Some progress has not synced. Sign out and keep the browser copy?"))return;const r=await db.auth.signOut();if(r.error)throw r.error;await session(null)}catch(e){$("authStatus").textContent=e.message}finally{$("signout").disabled=false}});
+async function connect(){try{db=window.supabase.createClient("https://eamsvfphqnsnziucifoo.supabase.co","sb_publishable_ICcx9RHzbbI9UOdx1fswkQ_u7m6xcwg");authUI();
+ db.auth.onAuthStateChange((_e,s)=>{setTimeout(()=>session(s),0)});leaderboard()
+ }catch{offline()}}
+function offline(){$("authStatus").textContent="Online services unavailable. You can still play and save locally.";leaderboard()}
+unlockAchievements();render();volumes();playlist();localSave();requestAnimationFrame(frame);
+setInterval(tick,100);setInterval(()=>{potionTimers();localSave()},1000);setInterval(sync,5000);
+window.addEventListener("pagehide",localSave);document.addEventListener("visibilitychange",()=>{if(document.hidden){localSave();sync()}});
+const sdk=document.createElement("script");sdk.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";sdk.onload=connect;sdk.onerror=offline;document.head.append(sdk);
+</script>
+</body>
+</html>
